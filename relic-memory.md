@@ -10,6 +10,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 ## Deployed builds
 
 - 2026-11-21: `relic/test-ui` (commit 4883e4e) pushed to `kosmik123/inktober-2026-relic:web` (first build on that page, 12.7 MiB). Stone blocks, animations, size fields, new game button, canvas 1000x1000.
+- 2026-11-21: `relic/orbit-mmb` (commit 0de0246) pushed to `kosmik123/inktober-2026-relic:web` (12.95 MiB). Middle mouse button orbits the camera too.
 
 ## Design decisions
 
