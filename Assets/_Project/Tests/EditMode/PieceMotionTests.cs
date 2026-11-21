@@ -136,5 +136,28 @@ namespace Inktober2026.Tests.EditMode
             AssertPosition(new Vector3(2, 0, 0), stones[1].localPosition);
             Assert.IsTrue(motion.IsFinished);
         }
+
+        [Test]
+        public void FlyAwayCellsExtendThePathAndKeepTheStonesVisibleLonger()
+        {
+            var piece = Straight();
+            var stones = CreateStones(piece);
+            var path = new PiecePath(piece, new Vector3Int(5, 5, 5), 20);
+            var motion = PieceMotion.CreateSlide(path, stones, 1f);
+
+            Assert.AreEqual(4, path.ExitIndex);
+            Assert.AreEqual(24, path.EndIndex);
+
+            motion.Advance(10f);
+
+            AssertPosition(new Vector3(12, 0, 0), stones[1].localPosition, "head far outside the grid");
+            Assert.IsTrue(stones[1].gameObject.activeSelf);
+            Assert.IsFalse(motion.IsFinished);
+
+            motion.Advance(14f);
+
+            Assert.IsFalse(stones[0].gameObject.activeSelf);
+            Assert.IsTrue(motion.IsFinished);
+        }
     }
 }

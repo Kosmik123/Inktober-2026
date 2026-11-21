@@ -42,7 +42,7 @@ namespace Inktober2026.Puzzle
             return new PieceMotion(path, stones, true, 0f, distance, duration);
         }
 
-        /// <summary>Moves time forward and puts the stones where they belong. Stones that left the grid are switched off.</summary>
+        /// <summary>Moves time forward and puts the stones where they belong. Stones that reached the end of the track are switched off.</summary>
         public void Advance(float deltaTime)
         {
             time += deltaTime;
@@ -56,7 +56,7 @@ namespace Inktober2026.Puzzle
             else
             {
                 offset = time * offsetSpeed;
-                IsFinished = offset >= path.ExitIndex;
+                IsFinished = offset >= path.EndIndex;
             }
 
             Apply(offset);
@@ -67,7 +67,7 @@ namespace Inktober2026.Puzzle
             for (int i = 0; i < stones.Length; i++)
             {
                 float index = i + offset;
-                bool isOut = index >= path.ExitIndex;
+                bool isOut = index >= path.EndIndex;
                 if (stones[i].gameObject.activeSelf == isOut)
                     stones[i].gameObject.SetActive(isOut == false);
 

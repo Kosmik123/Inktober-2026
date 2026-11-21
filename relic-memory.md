@@ -19,6 +19,9 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Pieces never aim through the relic.
 - The pieces are rigid stone blocks (chamfered cubes, a pyramid-shaped head), grey with washed-out tints (terracotta, turquoise, ochre, patina), not organic bending meshes. The relic is the only saturated gold. The user polishes the look themselves.
 - Removal animation: the stones slide along the path of the piece and straight out of the grid, one behind another, without turning. A blocked piece bumps toward what blocks it and back. The logic removes the piece at once; the animation is only the view.
+- Removed pieces keep flying straight out for `flyAwayDistance` (20) cells past the grid edge before they disappear (user's wish: they fly far away).
+- A blocked piece has two selectable looks (`BumpMode`, switch with the "Blocked: ..." test button under New game, or on `PuzzleView`): `ToObstacle` moves through all free cells up to what blocks it and back (a touching piece nudges 0.1), `Nudge` always moves only 0.1 cell and back. The user compares them and decides; the default is ToObstacle. Delete the loser and the button after the decision.
+- Camera framing fits the grid size only (no zoom input, by the user's decision).
 - No Bloom, no hint highlighting for now.
 
 ## Controls

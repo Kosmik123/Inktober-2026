@@ -65,14 +65,23 @@ namespace Inktober2026.Puzzle
         [SerializeField]
         private float slideSpeed = 10f;
 
-        [Tooltip("How far a blocked piece moves toward what blocks it, in cells, when there is room.")]
-        [SerializeField]
-        private float bumpDistance = 0.3f;
+        [Tooltip("How many cells beyond the edge of the grid a removed piece flies before it disappears.")]
+        [SerializeField, Min(0)]
+        private int flyAwayDistance = 20;
 
-        [Tooltip("The same, when the piece is right next to what blocks it.")]
+        [Tooltip("What a blocked piece does: moves up to what blocks it, or only nudges.")]
         [SerializeField]
-        private float bumpDistanceWhenTouching = 0.08f;
+        private BumpMode bumpMode = BumpMode.ToObstacle;
 
+        [Tooltip("How far a blocked piece moves in the Nudge mode, in cells. In the ToObstacle mode it is also used by a piece that touches what blocks it.")]
+        [SerializeField]
+        private float nudgeDistance = 0.1f;
+
+        [Tooltip("How many cells a blocked piece travels in a second in the ToObstacle mode.")]
+        [SerializeField]
+        private float bumpSpeed = 8f;
+
+        [Tooltip("The shortest time a blocked piece takes to go out and back, in seconds.")]
         [SerializeField]
         private float bumpDuration = 0.2f;
 
@@ -101,6 +110,12 @@ namespace Inktober2026.Puzzle
         {
             AdvanceSlides();
             AdvanceBumps();
+        }
+
+        public BumpMode BumpMode
+        {
+            get => bumpMode;
+            set => bumpMode = value;
         }
 
         public GameObject GetPieceObject(ArrowPiece piece)
@@ -185,12 +200,15 @@ namespace Inktober2026.Puzzle
             if (pieceObjects.Remove(piece, out var pieceObject) == false)
                 return;
 
-            var path = new PiecePath(piece, grid.Size);
+            var path = new PiecePath(piece, grid.Size, flyAwayDistance);
             var motion = PieceMotion.CreateSlide(path, GetStones(pieceObject), slideSpeed);
             slides.Add(new SlidingPiece(pieceObject, motion));
         }
 
-        /// <summary>Pushes the piece a little toward what blocks it and back.</summary>
+        /// <summary>
+        /// Pushes the piece toward what blocks it and back: up to the obstacle in the <see cref="BumpMode.ToObstacle"/> mode,
+        /// and by <see cref="nudgeDistance"/> in the <see cref="BumpMode.Nudge"/> mode.
+        /// </summary>
         public void Bump(ArrowPiece piece)
         {
             if (pieceObjects.TryGetValue(piece, out var pieceObject) == false)
@@ -200,8 +218,10 @@ namespace Inktober2026.Puzzle
                 running.Advance(float.MaxValue);
 
             var path = new PiecePath(piece, grid.Size);
-            float distance = CountFreeCellsAhead(piece) > 0 ? bumpDistance : bumpDistanceWhenTouching;
-            bumps[piece] = PieceMotion.CreateBump(path, GetStones(pieceObject), distance, bumpDuration);
+            int freeCells = CountFreeCellsAhead(piece);
+            float distance = bumpMode == BumpMode.ToObstacle && freeCells > 0 ? freeCells : nudgeDistance;
+            float duration = Mathf.Max(bumpDuration, 2f * distance / bumpSpeed);
+            bumps[piece] = PieceMotion.CreateBump(path, GetStones(pieceObject), distance, duration);
         }
 
         private int CountFreeCellsAhead(ArrowPiece piece)

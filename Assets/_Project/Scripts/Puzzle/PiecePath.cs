@@ -5,14 +5,14 @@ namespace Inktober2026.Puzzle
 {
     /// <summary>
     /// The track a piece rides on when it leaves the grid: its own cells from the tail to the head, then straight on
-    /// along the direction of the head up to the first cell outside the grid. A position on the track is given as an index
-    /// (3.5 is halfway between the points 3 and 4), in grid space where a cell is one unit.
+    /// along the direction of the head up to the first cell outside the grid, and on for the fly-away cells. A position on the track
+    /// is given as an index (3.5 is halfway between the points 3 and 4), in grid space where a cell is one unit.
     /// </summary>
     public sealed class PiecePath
     {
         private readonly Vector3[] points;
 
-        public PiecePath(ArrowPiece piece, Vector3Int gridSize)
+        public PiecePath(ArrowPiece piece, Vector3Int gridSize, int flyAwayCells = 0)
         {
             var list = new List<Vector3>();
             for (int i = 0; i < piece.Cells.Count; i++)
@@ -28,12 +28,21 @@ namespace Inktober2026.Puzzle
             }
             while (inside);
 
+            ExitIndex = list.Count - 1;
+            for (int i = 0; i < flyAwayCells; i++)
+            {
+                cell += piece.Direction;
+                list.Add((Vector3)cell);
+            }
+
             points = list.ToArray();
-            ExitIndex = points.Length - 1;
         }
 
         /// <summary>The index of the first point outside the grid. A stone that is there has left the grid completely.</summary>
         public int ExitIndex { get; }
+
+        /// <summary>The index of the last point of the track: the first point outside the grid plus the fly-away cells.</summary>
+        public int EndIndex => points.Length - 1;
 
         /// <summary>The position at the index; indexes outside of the track give its first or its last point.</summary>
         public Vector3 Evaluate(float index)
