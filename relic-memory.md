@@ -39,6 +39,6 @@ Three size fields (X, Y, Z, 5, 5, 5 at the start) and a New game button at the t
 
 ## Open items
 
-- The camera stays at a fixed distance: it does not fit the grid size (large grids leave the frame).
+- Camera framing (`GridCameraFit`) fits the whole grid at any size and aspect; the look of it was not seen in Play Mode.
 - On a phone the TMP input fields may not open the on-screen keyboard in WebGL; the fallback is +/- buttons.
 - Nothing about the look, the touch controls or the UI was seen in Play Mode or on a phone by the agent.
