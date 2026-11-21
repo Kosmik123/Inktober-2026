@@ -276,6 +276,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -419,6 +420,23 @@ MonoBehaviour:
   yaw: 0
   pitch: 0
   distance: 0
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4a7e1d92b5f4086a3d1e7f05b9c2a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Inktober2026::Inktober2026.Cameras.GridCameraFit
+  board: {fileID: 217401022}
+  orbitCamera: {fileID: 330585548}
+  fittedCamera: {fileID: 330585545}
+  margin: 1.15
+  radius: 0
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

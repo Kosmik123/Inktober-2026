@@ -43,6 +43,13 @@ namespace Inktober2026.Cameras
             Apply();
         }
 
+        /// <summary>Moves the camera along its line of sight to the given distance from the target.</summary>
+        public void SetDistance(float newDistance)
+        {
+            distance = newDistance;
+            Apply();
+        }
+
         private void ReadCurrentPose()
         {
             var toTarget = target.position - transform.position;
