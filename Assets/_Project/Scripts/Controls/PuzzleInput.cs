@@ -8,7 +8,7 @@ namespace Inktober2026.Controls
 {
     /// <summary>
     /// The only handler of the player's input in the puzzle. A quick press and release on a piece (a tap, or a left click)
-    /// removes it. Moving the pointer while the orbit action is held (the right mouse button, or a finger on the screen)
+    /// removes it. Moving the pointer while the orbit action is held (the right or the middle mouse button, or a finger on the screen)
     /// turns the camera. A touch that lasts longer than <see cref="maxTapDuration"/>, or that moves, is not a tap.
     /// </summary>
     public class PuzzleInput : MonoBehaviour

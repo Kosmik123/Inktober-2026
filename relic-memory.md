@@ -22,7 +22,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 
 ## Controls
 
-- One global input component, not a handler per piece. Left click or a quick tap (under 0.5 s, little movement) removes a piece; right mouse drag or a dragging finger orbits the camera around the relic, the rotation equals the pointer movement (no joystick). A press that starts on the interface is ignored by the puzzle.
+- One global input component, not a handler per piece. Left click or a quick tap (under 0.5 s, little movement) removes a piece; right or middle mouse drag or a dragging finger orbits the camera around the relic, the rotation equals the pointer movement (no joystick). A press that starts on the interface is ignored by the puzzle.
 
 ## Architecture
 
