@@ -1,6 +1,6 @@
 {
-    "name": "Inktober2026",
-    "rootNamespace": "Inktober2026",
+    "name": "Inktober2026.Relic",
+    "rootNamespace": "Inktober2026.Relic",
     "references": [
         "Unity.InputSystem",
         "Unity.TextMeshPro",
