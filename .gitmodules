@@ -1,3 +1,6 @@
 [submodule "Assets/Bipolar/Scenes-Loading"]
 	path = Assets/Bipolar/Scenes-Loading
 	url = https://github.com/Kosmik123/Scenes-Loading.git
+[submodule "Assets/Bipolar/Procedural-Mesh"]
+	path = Assets/Bipolar/Procedural-Mesh
+	url = https://github.com/Kosmik123/Procedural-Mesh.git

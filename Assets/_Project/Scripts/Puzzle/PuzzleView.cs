@@ -133,7 +133,7 @@ namespace Inktober2026.Puzzle
                 generatedBlockMesh = StoneMeshUtility.BuildBlock(stoneSize, bevel);
 
             if (headMesh == null && generatedHeadMesh == null)
-                generatedHeadMesh = StoneMeshUtility.BuildHead(stoneSize, stoneSize, stoneSize * 0.25f);
+                generatedHeadMesh = StoneMeshUtility.BuildHead(stoneSize, stoneSize * 0.3f, stoneSize, stoneSize * 0.25f);
 
             var blockSource = blockMesh ? blockMesh : generatedBlockMesh;
             var headSource = headMesh ? headMesh : generatedHeadMesh;

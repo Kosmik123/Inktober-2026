@@ -68,18 +68,25 @@ namespace Inktober2026.Puzzle
         /// <param name="length">Length along Z, in cells.</param>
         /// <param name="baseSize">Edge of the square base at the back, in cells.</param>
         /// <param name="tipSize">Edge of the small square at the front, in cells.</param>
-        public static Mesh BuildHead(float length, float baseSize, float tipSize)
+        public static Mesh BuildHead(float length, float baseLength, float baseSize, float tipSize)
         {
             var builder = new FlatMeshBuilder();
             float z0 = -length * 0.5f;
             float z1 = length * 0.5f;
             float baseHalf = baseSize * 0.5f;
             float tipHalf = tipSize * 0.5f;
+            float zCenter = z0 + baseLength;
 
             var b0 = new Vector3(-baseHalf, -baseHalf, z0);
             var b1 = new Vector3(baseHalf, -baseHalf, z0);
             var b2 = new Vector3(baseHalf, baseHalf, z0);
             var b3 = new Vector3(-baseHalf, baseHalf, z0);
+
+            var c0 = new Vector3(-baseHalf, -baseHalf, zCenter);
+            var c1 = new Vector3(baseHalf, -baseHalf, zCenter);
+            var c2 = new Vector3(baseHalf, baseHalf, zCenter);
+            var c3 = new Vector3(-baseHalf, baseHalf, zCenter);
+
             var t0 = new Vector3(-tipHalf, -tipHalf, z1);
             var t1 = new Vector3(tipHalf, -tipHalf, z1);
             var t2 = new Vector3(tipHalf, tipHalf, z1);
@@ -87,10 +94,16 @@ namespace Inktober2026.Puzzle
 
             builder.AddQuad(b0, b1, b2, b3, Vector3.back);
             builder.AddQuad(t0, t1, t2, t3, Vector3.forward);
-            AddSide(builder, b0, b1, t1, t0);
-            AddSide(builder, b1, b2, t2, t1);
-            AddSide(builder, b2, b3, t3, t2);
-            AddSide(builder, b3, b0, t0, t3);
+
+            builder.AddQuad(b0, b1, c1, c0, Vector3.down);
+            builder.AddQuad(b2, b1, c1, c2, Vector3.right);
+            builder.AddQuad(b2, b3, c3, c2, Vector3.up);
+            builder.AddQuad(b0, b3, c3, c0, Vector3.left);
+
+            AddSide(builder, c0, c1, t1, t0);
+            AddSide(builder, c1, c2, t2, t1);
+            AddSide(builder, c2, c3, t3, t2);
+            AddSide(builder, c3, c0, t0, t3);
 
             return builder.ToMesh("Stone Head");
         }

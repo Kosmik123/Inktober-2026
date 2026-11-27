@@ -55,22 +55,20 @@ namespace Inktober2026.Tests.EditMode
         [Test]
         public void HeadPointsAlongZAndNarrowsToTheTip()
         {
-            mesh = StoneMeshUtility.BuildHead(0.9f, 0.9f, 0.2f);
+            mesh = StoneMeshUtility.BuildHead(0.9f, 0f, 0.9f, 0.2f);
 
             Assert.AreEqual(12, mesh.triangles.Length / 3);
             Assert.AreEqual(0.9f, mesh.bounds.size.x, Tolerance);
             Assert.AreEqual(0.9f, mesh.bounds.size.z, Tolerance);
             foreach (var vertex in mesh.vertices)
-            {
                 if (vertex.z > 0f)
                     Assert.AreEqual(0.1f, Mathf.Abs(vertex.x), Tolerance, "tip");
-            }
         }
 
         [Test]
         public void HeadFacesPointOutward()
         {
-            mesh = StoneMeshUtility.BuildHead(0.9f, 0.9f, 0.2f);
+            mesh = StoneMeshUtility.BuildHead(0.9f, 0f, 0.9f, 0.2f);
 
             AssertFacesPointOutward(mesh, Vector3.zero);
         }
