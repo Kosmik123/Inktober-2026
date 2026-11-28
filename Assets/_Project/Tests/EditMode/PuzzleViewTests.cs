@@ -33,7 +33,7 @@ namespace Inktober2026.Tests.EditMode
             foreach (var piece in grid.Pieces)
             {
                 var pieceObject = view.GetPieceObject(piece);
-                Assert.AreEqual(piece.Cells.Count, pieceObject.transform.childCount);
+                Assert.AreEqual(2 * piece.Cells.Count - 1, pieceObject.transform.childCount, "stones and the joints between them");
 
                 var head = pieceObject.transform.GetChild(piece.Cells.Count - 1);
                 Assert.AreEqual(0f, Vector3.Distance((Vector3)piece.Direction, head.localRotation * Vector3.forward), 0.001f);

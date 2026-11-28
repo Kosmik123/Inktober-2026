@@ -1,5 +1,6 @@
 using Bipolar.ProceduralMeshes;
 using System.Collections.Generic;
+using Inktober2026.Relic;
 using UnityEngine;
 
 namespace Inktober2026.Puzzle
@@ -35,6 +36,15 @@ namespace Inktober2026.Puzzle
         [Tooltip("How far the chamfer cuts into the edges of a generated stone, in cells.")]
         [SerializeField, Range(0.01f, 0.2f)]
         private float bevel = 0.07f;
+
+        [Header("Joints")]
+        [Tooltip("Mesh of the ball between two stones of a piece, 1 cell across. Stays empty to get a faceted ball.")]
+        [SerializeField]
+        private ProceduralMesh jointMesh;
+
+        [Tooltip("Diameter of a joint, in cells. Zero shows no joints. Applied when a grid is shown.")]
+        [SerializeField, Range(0f, 1f)]
+        private float jointSize = 0.45f;
 
         [Header("Colors")]
         [SerializeField]
@@ -94,6 +104,7 @@ namespace Inktober2026.Puzzle
         private MaterialPropertyBlock propertyBlock;
         private Mesh generatedBlockMesh;
         private Mesh generatedHeadMesh;
+        private Mesh generatedJointMesh;
 
         private void Reset()
         {
@@ -139,6 +150,14 @@ namespace Inktober2026.Puzzle
             var blockSource = blockMesh ? blockMesh.SharedMesh : generatedBlockMesh;
             var headSource = headMesh ? headMesh.SharedMesh : generatedHeadMesh;
 
+            if (jointMesh == null && generatedJointMesh == null)
+            {
+                generatedJointMesh = new Mesh { name = "Stone Joint" };
+                IcosphereBuilder.Build(generatedJointMesh, 1f, 1);
+            }
+
+            var jointSource = jointMesh ? jointMesh.SharedMesh : generatedJointMesh;
+
             var offset = -(Vector3)grid.RelicCell;
             for (int i = 0; i < grid.Pieces.Count; i++)
             {
@@ -158,6 +177,10 @@ namespace Inktober2026.Puzzle
 
                     SetColor(stone.GetComponent<MeshRenderer>(), tint, i, j);
                 }
+
+                // The joints come after all the stones, so that child number j stays the stone of the cell j.
+                if (jointSize > 0f)
+                    CreateJoints(piece, pieceObject.transform, jointSource, tint);
 
                 pieceObjects.Add(piece, pieceObject);
             }
@@ -202,7 +225,8 @@ namespace Inktober2026.Puzzle
                 return;
 
             var path = new PiecePath(piece, grid.Size, flyAwayDistance);
-            var motion = PieceMotion.CreateSlide(path, GetStones(pieceObject), slideSpeed);
+            int stonesCount = piece.Cells.Count;
+            var motion = PieceMotion.CreateSlide(path, GetParts(pieceObject, 0, stonesCount), slideSpeed, GetJoints(pieceObject, stonesCount));
             slides.Add(new SlidingPiece(pieceObject, motion));
         }
 
@@ -222,7 +246,8 @@ namespace Inktober2026.Puzzle
             int freeCells = CountFreeCellsAhead(piece);
             float distance = bumpMode == BumpMode.ToObstacle && freeCells > 0 ? freeCells : nudgeDistance;
             float duration = Mathf.Max(bumpDuration, 2f * distance / bumpSpeed);
-            bumps[piece] = PieceMotion.CreateBump(path, GetStones(pieceObject), distance, duration);
+            int stonesCount = piece.Cells.Count;
+            bumps[piece] = PieceMotion.CreateBump(path, GetParts(pieceObject, 0, stonesCount), distance, duration, GetJoints(pieceObject, stonesCount));
         }
 
         private int CountFreeCellsAhead(ArrowPiece piece)
@@ -247,23 +272,44 @@ namespace Inktober2026.Puzzle
             return stone;
         }
 
+        private void CreateJoints(ArrowPiece piece, Transform parent, Mesh mesh, Color tint)
+        {
+            for (int i = 0; i < piece.Cells.Count - 1; i++)
+            {
+                var joint = CreateStone(parent, mesh, $"Joint {i}");
+                joint.transform.localPosition = (Vector3)(piece.Cells[i] + piece.Cells[i + 1]) * 0.5f;
+                joint.transform.localScale = Vector3.one * jointSize;
+                ApplyColor(joint.GetComponent<MeshRenderer>(), tint);
+            }
+        }
+
+        private void ApplyColor(MeshRenderer meshRenderer, Color color)
+        {
+            propertyBlock.SetColor(BaseColorId, color);
+            meshRenderer.SetPropertyBlock(propertyBlock);
+        }
+
         private void SetColor(MeshRenderer meshRenderer, Color tint, int pieceIndex, int stoneIndex)
         {
             // A fixed pseudo-random shade per stone, so a new round looks the same on every machine.
             float noise = Mathf.Repeat(Mathf.Sin(pieceIndex * 12.9898f + stoneIndex * 78.233f) * 43758.5453f, 1f) * 2f - 1f;
             var shade = tint * (1f + noise * brightnessVariation);
             shade.a = 1f;
-            propertyBlock.SetColor(BaseColorId, shade);
-            meshRenderer.SetPropertyBlock(propertyBlock);
+            ApplyColor(meshRenderer, shade);
         }
 
-        private static Transform[] GetStones(GameObject pieceObject)
+        private static Transform[] GetJoints(GameObject pieceObject, int stonesCount)
         {
-            var stones = new Transform[pieceObject.transform.childCount];
-            for (int i = 0; i < stones.Length; i++)
-                stones[i] = pieceObject.transform.GetChild(i);
+            return GetParts(pieceObject, stonesCount, pieceObject.transform.childCount - stonesCount);
+        }
 
-            return stones;
+        private static Transform[] GetParts(GameObject pieceObject, int firstChild, int count)
+        {
+            var parts = new Transform[count];
+            for (int i = 0; i < count; i++)
+                parts[i] = pieceObject.transform.GetChild(firstChild + i);
+
+            return parts;
         }
 
         private void AdvanceSlides()

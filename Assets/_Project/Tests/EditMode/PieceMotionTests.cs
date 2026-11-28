@@ -105,6 +105,28 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void JointsRideHalfwayBetweenTheStonesAlongThePath()
+        {
+            var piece = Bent();
+            var stones = CreateStones(piece);
+            var joints = new[] { new GameObject("Joint 0").transform, new GameObject("Joint 1").transform };
+            foreach (var joint in joints)
+                joint.SetParent(host.transform, false);
+
+            var motion = PieceMotion.CreateSlide(new PiecePath(piece, new Vector3Int(3, 3, 3)), stones, 1f, joints);
+
+            motion.Advance(0.5f);
+
+            AssertPosition(new Vector3(1, 0, 0), joints[0].localPosition, "first joint is at the corner");
+            AssertPosition(new Vector3(1, 1, 0), joints[1].localPosition);
+
+            motion.Advance(10f);
+
+            Assert.IsFalse(joints[0].gameObject.activeSelf);
+            Assert.IsFalse(joints[1].gameObject.activeSelf);
+        }
+
+        [Test]
         public void StonesDoNotTurnWhileSliding()
         {
             var piece = Bent();
