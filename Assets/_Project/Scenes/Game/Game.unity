@@ -135,6 +135,14 @@ PrefabInstance:
       propertyPath: board
       value: 
       objectReference: {fileID: 217401022}
+    - target: {fileID: 5425137145314959136, guid: 79d42af4e433496459add22709086848, type: 3}
+      propertyPath: headMesh
+      value: 
+      objectReference: {fileID: 4300000, guid: b4853411d920c3243bf442a47e58c1e3, type: 2}
+    - target: {fileID: 5425137145314959136, guid: 79d42af4e433496459add22709086848, type: 3}
+      propertyPath: blockMesh
+      value: 
+      objectReference: {fileID: 4300000, guid: eceeb237606452c4199ab48229cfbf1f, type: 2}
     - target: {fileID: 5956911678789726974, guid: 79d42af4e433496459add22709086848, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

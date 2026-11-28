@@ -46,3 +46,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Inktober2026::Inktober2026.Puzzle.PuzzleView
   board: {fileID: 0}
   stoneMaterial: {fileID: 2100000, guid: 813a91b4a082d7b49a026bc603f0ad21, type: 2}
+  blockMesh: {fileID: 11400000, guid: 8f75acb4384157d42a4b361b3dc1fd5d, type: 2}
+  headMesh: {fileID: 11400000, guid: c7cf685eafd0e77448458859b6e37aaf, type: 2}
+  stoneSize: 0.92
+  bevel: 0.07
+  stoneColor: {r: 0.55, g: 0.55, b: 0.54, a: 1}
+  tints:
+  - {r: 0.8, g: 0.42, b: 0.3, a: 1}
+  - {r: 0.25, g: 0.68, b: 0.64, a: 1}
+  - {r: 0.8, g: 0.64, b: 0.32, a: 1}
+  - {r: 0.48, g: 0.64, b: 0.45, a: 1}
+  - {r: 0.42, g: 0.5, b: 0.68, a: 1}
+  - {r: 0.7, g: 0.5, b: 0.58, a: 1}
+  tintStrength: 0.45
+  brightnessVariation: 0.08
+  slideSpeed: 10
+  flyAwayDistance: 20
+  bumpMode: 1
+  nudgeDistance: 0.1
+  bumpSpeed: 8
+  bumpDuration: 0.2

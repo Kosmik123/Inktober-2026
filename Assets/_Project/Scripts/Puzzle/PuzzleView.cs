@@ -1,3 +1,4 @@
+using Bipolar.ProceduralMeshes;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,11 +22,11 @@ namespace Inktober2026.Puzzle
         [Header("Meshes")]
         [Tooltip("Mesh of a stone that is not the head. Stays empty to get a cube with chamfered edges.")]
         [SerializeField]
-        private Mesh blockMesh;
+        private ProceduralMesh blockMesh;
 
         [Tooltip("Mesh of the head; it must point along +Z. Stays empty to get a pyramid with a thick base.")]
         [SerializeField]
-        private Mesh headMesh;
+        private ProceduralMesh headMesh;
 
         [Tooltip("Edge of a generated stone, in cells. Less than 1 leaves gaps between the stones.")]
         [SerializeField, Range(0.5f, 1f)]
@@ -96,7 +97,7 @@ namespace Inktober2026.Puzzle
 
         private void Reset()
         {
-            board = FindFirstObjectByType<PuzzleBoard>();
+            board = FindAnyObjectByType<PuzzleBoard>();
         }
 
         private void OnEnable()
@@ -135,8 +136,8 @@ namespace Inktober2026.Puzzle
             if (headMesh == null && generatedHeadMesh == null)
                 generatedHeadMesh = StoneMeshUtility.BuildHead(stoneSize, stoneSize * 0.3f, stoneSize, stoneSize * 0.25f);
 
-            var blockSource = blockMesh ? blockMesh : generatedBlockMesh;
-            var headSource = headMesh ? headMesh : generatedHeadMesh;
+            var blockSource = blockMesh ? blockMesh.SharedMesh : generatedBlockMesh;
+            var headSource = headMesh ? headMesh.SharedMesh : generatedHeadMesh;
 
             var offset = -(Vector3)grid.RelicCell;
             for (int i = 0; i < grid.Pieces.Count; i++)
