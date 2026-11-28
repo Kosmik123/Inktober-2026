@@ -43,11 +43,17 @@ namespace Inktober2026.Puzzle
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name };
+            WriteTo(mesh);
+            return mesh;
+        }
+
+        /// <summary>Puts the collected triangles into an empty mesh.</summary>
+        public void WriteTo(Mesh mesh)
+        {
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
-            return mesh;
         }
     }
 }
