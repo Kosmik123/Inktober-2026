@@ -1,6 +1,6 @@
 # Inktober 2026: shared memory
 
-General knowledge for every game of the series. It is merged to `master`.
+General knowledge for every game of the series. It is committed to `master` (see "Repository and workflow").
 Facts that belong to one game only go to that game's memory file (see below), not here.
 
 ## Per-game memory
@@ -10,15 +10,35 @@ It lives on the branches of that game. **When starting a new game, create its me
 and keep there: the rules and design of the game, its branch prefix and integration branch, its itch.io page, numbers measured for it, open items.
 Put here only what holds for all the games.
 
+**Project name.** At the start of a game's work (after the concept is settled) set the product name in ProjectSettings (Player settings) to `Inktober - <theme>`, for example `Inktober - Relic`. This name stays until the real title of the game is invented.
+
+## Concept phase comes first
+
+- **The agent never starts a game on its own.** A new game begins with a concept phase: the agent and the user talk the theme through, define the goals, the rules and the scope of the game, and the user makes the decisions.
+- Until the user says explicitly that the concept is settled and implementation can start, the agent does not create branches, scenes, scripts or prefabs, and does not set up the project. Reading, asking questions and proposing options is fine.
+- Write the decisions of the concept phase to the game's memory file (`<theme>-memory.md`) so they survive between sessions. Open questions go there as open items.
+- If the user's instruction is unclear or looks unfinished, ask instead of guessing and starting work.
+
+## Target platforms
+
+- We do not target mobile devices only. Usually a game is multiplatform (desktop and mobile, played in the browser from WebGL), so input, UI layout and performance must work on both.
+- Sometimes a game is made for PC only. Which one it is gets decided in the concept phase and written to the game's memory file. For a PC-only game the mobile-specific rules (touch input, the 750 units wide HUD, the phone performance budget) do not have to be followed.
+
 ## Repository and workflow
 
 - One game per daily theme. Branch prefix per theme: `<day>-<theme>/` (for example `1-apple/`, `2-relic/`), one feature per branch, e.g. `2-relic/<feature>`.
 - `master` holds the shared things (every game branches from it). `<day>-<theme>/main` is the integration branch of a game.
+- **`master` is only a source for the games' branches. Nothing is merged into `master`.** A game's work stays on its own branches. The only thing that goes to `master`, and only as a **cherry-pick** of the specific commits, is what every game needs: a change in this `memory.md`, a submodule that other games will use too, or any other change that is required in all the games. Game-specific code, scenes and memory files never go to `master`.
+- A change to this `memory.md` reaches `master` either way: as a cherry-pick of its commit, or by fast-forwarding `master` (`git fetch . HEAD:master`) from a branch that holds only memory changes.
+- A game's integration branch takes in `master` by **merge** (not rebase), only when there is a reason, for example a change in a shared thing.
+- Feature branches are **not deleted** after they are merged. Deployed builds are marked with tags (see "Testing and deploying").
 - **Merging is the agent's job**: the user works remotely by chat, so the agent merges finished feature branches into the integration branch (fast-forward with `git fetch . branch:<integration-branch>`). Nothing is pushed anywhere unless asked (the repo has no remote).
+- **Development and builds are separate sessions.** The dev session writes features and does not build or deploy. A separate build and deploy session works on its own branch `<day>-<theme>/builds` (for example `2-relic/builds`) and merges the game's `main` into it whenever a new feature lands in `main`. It builds, tags and pushes from there.
 - One persistent worktree per agent session, with its own open Unity Editor (avoids a full re-import). The user's main checkout is theirs: do not touch it.
 - Commits made by the agent are authored as the agent, never as the system git user (usually `Kosmik`): override per command, `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit ...`, never change git config. Keep the Co-Authored-By trailer.
 - Do not commit unrelated ProjectSettings side effects (for example `runInBackground`, `preloadedAssets` toggled by the Input System during builds). Run In Background is meant to be ON in every project.
-- Namespace of the code is `Inktober2026`. `BuildScript`, `FpsDisplay` and `CameraFraming` are shared and live on `master`.
+- **A game's asmdefs are named `Inktober2026.<Theme>`**, for example `Inktober2026.Apple`. Every subordinate asmdef takes that whole root: `Inktober2026.<Theme>.Editor`, `Inktober2026.<Theme>.Tests.EditMode`. **Namespace = asmdef name**: the code of each asmdef is in the namespace of the same name (also set it as the asmdef's `rootNamespace`).
+- `BuildScript`, `FpsDisplay` and `CameraFraming` are shared and live on `master`. **Shared code stays in its own `Inktober2026` asmdefs** (`Inktober2026`, `Inktober2026.Editor`), separate from the game's `Inktober2026.<Theme>` asmdefs: a game adds its own asmdefs and does not rename or put its code into the shared ones.
 
 ## Testing and deploying
 
@@ -43,6 +63,7 @@ Put here only what holds for all the games.
 
 ## Code design
 
+- In games with short play sessions (hypercasual and smaller casual ones) **a restart does not reload the scene**. The same scene stays loaded, and the objects have a mechanism to return to their starting values (state, transforms, physics velocities, spawned objects, UI).
 - Flat MonoBehaviour hierarchy: one base component with the implementations as strategies (serialized plain classes), not several MonoBehaviours implementing one interface. Never put an interface in `[RequireComponent]`: any implementer satisfies it, so Unity refuses to remove or swap the current one.
 - Logic that does not need Unity is a plain C# class with events; a MonoBehaviour wraps it and forwards the events, and the view builds visuals from those events.
 
