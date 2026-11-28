@@ -23,6 +23,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Removed pieces keep flying straight out for `flyAwayDistance` (20) cells past the grid edge before they disappear (user's wish: they fly far away).
 - A blocked piece has two selectable looks (`BumpMode`, switch with the "Blocked: ..." test button under New game, or on `PuzzleView`): `ToObstacle` moves through all free cells up to what blocks it and back (a touching piece nudges 0.1), `Nudge` always moves only 0.1 cell and back. The user compares them and decides; the default is ToObstacle. Delete the loser and the button after the decision.
 - Camera framing fits the grid size only (no zoom input, by the user's decision).
+- Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
 - No Bloom, no hint highlighting for now.
 
 ## Controls
