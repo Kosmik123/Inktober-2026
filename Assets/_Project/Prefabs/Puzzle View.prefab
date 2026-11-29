@@ -50,6 +50,8 @@ MonoBehaviour:
   headMesh: {fileID: 11400000, guid: c7cf685eafd0e77448458859b6e37aaf, type: 2}
   stoneSize: 0.92
   bevel: 0.07
+  jointMesh: {fileID: 0}
+  jointSize: 0.6
   stoneColor: {r: 0.55, g: 0.55, b: 0.54, a: 1}
   tints:
   - {r: 0.8, g: 0.42, b: 0.3, a: 1}
