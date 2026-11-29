@@ -41,6 +41,35 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void BodyStonesLieNearTheirCellsAndTheHeadStaysCentered()
+        {
+            view.Show(grid);
+
+            bool isAnyShifted = false;
+            foreach (var piece in grid.Pieces)
+            {
+                var parts = view.GetPieceObject(piece).transform;
+                int count = piece.Cells.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    var shift = parts.GetChild(i).GetChild(0).localPosition;
+                    Assert.AreEqual(0f, Vector3.Distance((Vector3)piece.Cells[i], parts.GetChild(i).localPosition), 0.001f, "the moving object stays in the cell");
+                    Assert.LessOrEqual(shift.magnitude, 0.0501f);
+                    isAnyShifted |= shift != Vector3.zero;
+                }
+
+                Assert.AreEqual(Vector3.zero, parts.GetChild(count - 1).GetChild(0).localPosition, "head");
+                for (int i = 0; i < count - 1; i++)
+                {
+                    var expected = (parts.GetChild(i).GetChild(0).localPosition + parts.GetChild(i + 1).GetChild(0).localPosition) * 0.5f;
+                    Assert.AreEqual(0f, Vector3.Distance(expected, parts.GetChild(count + i).GetChild(0).localPosition), 0.001f, "joint");
+                }
+            }
+
+            Assert.IsTrue(isAnyShifted);
+        }
+
+        [Test]
         public void RemoveTakesTheObjectAwayAtOnce()
         {
             view.Show(grid);

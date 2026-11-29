@@ -46,6 +46,12 @@ namespace Inktober2026.Puzzle
         [SerializeField, Range(0f, 1f)]
         private float jointSize = 0.45f;
 
+        [Header("Jitter")]
+        [Tooltip("How far a body stone can lie from the center of its cell, in cells: a random point inside a ball of this radius. "
+            + "The head stays centered. Applied when a grid is shown.")]
+        [SerializeField, Range(0f, 0.3f)]
+        private float positionJitter = 0.05f;
+
         [Header("Colors")]
         [SerializeField]
         private Color stoneColor = new Color(0.55f, 0.55f, 0.54f);
@@ -167,20 +173,22 @@ namespace Inktober2026.Puzzle
                 pieceObject.transform.localPosition = offset;
 
                 var tint = Color.Lerp(stoneColor, tints[i % tints.Length], tintStrength);
+                var shifts = CreateShifts(piece.Cells.Count);
                 for (int j = 0; j < piece.Cells.Count; j++)
                 {
                     bool isHead = j == piece.Cells.Count - 1;
-                    var stone = CreateStone(pieceObject.transform, isHead ? headSource : blockSource, isHead ? "Head" : $"Stone {j}");
-                    stone.transform.localPosition = (Vector3)piece.Cells[j];
+                    var stoneRenderer = CreatePart(pieceObject.transform, isHead ? headSource : blockSource, isHead ? "Head" : $"Stone {j}", shifts[j]);
+                    var stone = stoneRenderer.transform.parent;
+                    stone.localPosition = (Vector3)piece.Cells[j];
                     if (isHead)
-                        stone.transform.localRotation = Quaternion.FromToRotation(Vector3.forward, (Vector3)piece.Direction);
+                        stone.localRotation = Quaternion.FromToRotation(Vector3.forward, (Vector3)piece.Direction);
 
-                    SetColor(stone.GetComponent<MeshRenderer>(), tint, i, j);
+                    SetColor(stoneRenderer, tint, i, j);
                 }
 
                 // The joints come after all the stones, so that child number j stays the stone of the cell j.
                 if (jointSize > 0f)
-                    CreateJoints(piece, pieceObject.transform, jointSource, tint);
+                    CreateJoints(piece, pieceObject.transform, jointSource, tint, shifts);
 
                 pieceObjects.Add(piece, pieceObject);
             }
@@ -263,23 +271,44 @@ namespace Inktober2026.Puzzle
             return count;
         }
 
-        private GameObject CreateStone(Transform parent, Mesh mesh, string stoneName)
+        /// <summary>
+        /// Makes an object that stands on the path of the piece, with a child that shows the mesh away from it by the shift.
+        /// The motion moves only the parent, so the shift stays while the piece slides.
+        /// </summary>
+        private MeshRenderer CreatePart(Transform parent, Mesh mesh, string partName, Vector3 shift)
         {
-            var stone = new GameObject(stoneName);
-            stone.transform.SetParent(parent, false);
-            stone.AddComponent<MeshFilter>().sharedMesh = mesh;
-            stone.AddComponent<MeshRenderer>().sharedMaterial = stoneMaterial;
-            return stone;
+            var part = new GameObject(partName);
+            part.transform.SetParent(parent, false);
+
+            var visual = new GameObject("Mesh");
+            visual.transform.SetParent(part.transform, false);
+            visual.transform.localPosition = shift;
+            visual.AddComponent<MeshFilter>().sharedMesh = mesh;
+
+            var partRenderer = visual.AddComponent<MeshRenderer>();
+            partRenderer.sharedMaterial = stoneMaterial;
+            return partRenderer;
         }
 
-        private void CreateJoints(ArrowPiece piece, Transform parent, Mesh mesh, Color tint)
+        /// <summary>A random shift for every body stone of a piece; the last one, the head, gets none.</summary>
+        private Vector3[] CreateShifts(int stonesCount)
+        {
+            var shifts = new Vector3[stonesCount];
+            for (int i = 0; i < stonesCount - 1; i++)
+                shifts[i] = Random.insideUnitSphere * positionJitter;
+
+            return shifts;
+        }
+
+        private void CreateJoints(ArrowPiece piece, Transform parent, Mesh mesh, Color tint, Vector3[] stoneShifts)
         {
             for (int i = 0; i < piece.Cells.Count - 1; i++)
             {
-                var joint = CreateStone(parent, mesh, $"Joint {i}");
-                joint.transform.localPosition = (Vector3)(piece.Cells[i] + piece.Cells[i + 1]) * 0.5f;
-                joint.transform.localScale = Vector3.one * jointSize;
-                ApplyColor(joint.GetComponent<MeshRenderer>(), tint);
+                // The joint stays halfway between its two stones, wherever they lie.
+                var jointRenderer = CreatePart(parent, mesh, $"Joint {i}", (stoneShifts[i] + stoneShifts[i + 1]) * 0.5f);
+                jointRenderer.transform.localScale = Vector3.one * jointSize;
+                jointRenderer.transform.parent.localPosition = (Vector3)(piece.Cells[i] + piece.Cells[i + 1]) * 0.5f;
+                ApplyColor(jointRenderer, tint);
             }
         }
 

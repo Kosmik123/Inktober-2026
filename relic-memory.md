@@ -24,6 +24,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - A blocked piece has two selectable looks (`BumpMode`, switch with the "Blocked: ..." test button under New game, or on `PuzzleView`): `ToObstacle` moves through all free cells up to what blocks it and back (a touching piece nudges 0.1), `Nudge` always moves only 0.1 cell and back. The user compares them and decides; the default is ToObstacle. Delete the loser and the button after the decision.
 - Camera framing fits the grid size only (no zoom input, by the user's decision).
 - Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
+- Body stones lie at a random point inside a ball of radius `PuzzleView.positionJitter` (0.05 cell) around their cell center; heads stay centered and every joint stays halfway between its two stones (user's idea, 2026-11-30). Only the visuals shift: the grid, picking and paths do not.
 - No Bloom, no hint highlighting for now.
 
 ## Levels (user's decisions, 2026-11-30)
