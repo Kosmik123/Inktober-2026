@@ -1,4 +1,5 @@
 using Inktober2026.Game;
+using Inktober2026.Levels;
 using Inktober2026.Puzzle;
 using TMPro;
 using UnityEngine;
@@ -7,10 +8,11 @@ using UnityEngine.UI;
 namespace Inktober2026.UI
 {
     /// <summary>
-    /// The buttons and messages of the round, for testing. Three fields hold the size of the grid; the restart button
-    /// reads them, gives the size to the <see cref="PuzzleBoard"/> and starts a new round. A field that is empty
-    /// or is not a number keeps the current size of its axis, and the fields show the size that was really used.
-    /// The won panel is shown while the round is in the <see cref="GameState.Won"/> state.
+    /// The buttons and messages of the round: the number of the level, the button that starts the level again,
+    /// and the won panel (shown in the <see cref="GameState.Won"/> state) with the button that goes to the next level.
+    /// The size fields are a testing tool and are switched off for the player. When they are switched on,
+    /// the restart button reads them instead of using the size of the level; a field that is empty or is not a number
+    /// keeps the current size of its axis, and the fields show the size that was really used.
     /// </summary>
     public class RoundHud : MonoBehaviour
     {
@@ -21,9 +23,23 @@ namespace Inktober2026.UI
         private PuzzleBoard board;
 
         [SerializeField]
+        private LevelProgression progression;
+
+        [SerializeField]
         private Button restartButton;
 
-        [Header("Size fields")]
+        [Header("Level")]
+        [SerializeField]
+        private TMP_Text levelLabel;
+
+        [Tooltip("Text format. {0} is the number of the level, {1} is the number of levels.")]
+        [SerializeField]
+        private string levelFormat = "Level {0}/{1}";
+
+        [Header("Size fields (testing)")]
+        [SerializeField]
+        private GameObject sizeFields;
+
         [SerializeField]
         private TMP_InputField sizeXField;
 
@@ -33,22 +49,42 @@ namespace Inktober2026.UI
         [SerializeField]
         private TMP_InputField sizeZField;
 
+        [Header("Won")]
         [Tooltip("Shown only when the round is won.")]
         [SerializeField]
         private GameObject wonPanel;
 
+        [Tooltip("Shown in the won panel when there is a next level.")]
+        [SerializeField]
+        private Button nextLevelButton;
+
         private void Reset()
         {
-            gameFlow = FindFirstObjectByType<GameFlow>();
-            board = FindFirstObjectByType<PuzzleBoard>();
+            gameFlow = FindAnyObjectByType<GameFlow>();
+            board = FindAnyObjectByType<PuzzleBoard>();
+            progression = FindAnyObjectByType<LevelProgression>();
         }
 
         private void OnEnable()
         {
             gameFlow.OnStateChanged += GameFlow_OnStateChanged;
+            progression.OnLevelChanged += Progression_OnLevelChanged;
             restartButton.onClick.AddListener(RestartButton_OnClick);
-            wonPanel.SetActive(gameFlow.State == GameState.Won);
+            nextLevelButton.onClick.AddListener(NextLevelButton_OnClick);
+            ShowWonPanel(gameFlow.State == GameState.Won);
+            ShowLevel();
             ShowSize(board.Size);
+        }
+
+        private void ShowLevel()
+        {
+            levelLabel.text = string.Format(levelFormat, progression.CurrentIndex + 1, progression.LevelsCount);
+        }
+
+        private void ShowWonPanel(bool isShown)
+        {
+            wonPanel.SetActive(isShown);
+            nextLevelButton.gameObject.SetActive(progression.HasNextLevel);
         }
 
         private void ShowSize(Vector3Int size)
@@ -72,22 +108,46 @@ namespace Inktober2026.UI
             return int.TryParse(field.text, out int value) ? value : fallback;
         }
 
+        private void RestartWithTypedSize()
+        {
+            board.SetSize(ReadSize());
+            gameFlow.Restart();
+        }
+
         private void GameFlow_OnStateChanged(GameState state)
         {
-            wonPanel.SetActive(state == GameState.Won);
+            ShowWonPanel(state == GameState.Won);
+            if (state == GameState.Ready)
+                ShowSize(board.Size);
+        }
+
+        private void Progression_OnLevelChanged(Level level)
+        {
+            ShowLevel();
         }
 
         private void RestartButton_OnClick()
         {
-            board.SetSize(ReadSize());
-            ShowSize(board.Size);
-            gameFlow.Restart();
+            if (sizeFields.activeInHierarchy)
+            {
+                RestartWithTypedSize();
+                return;
+            }
+
+            progression.RestartLevel();
+        }
+
+        private void NextLevelButton_OnClick()
+        {
+            progression.StartNextLevel();
         }
 
         private void OnDisable()
         {
             gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
+            progression.OnLevelChanged -= Progression_OnLevelChanged;
             restartButton.onClick.RemoveListener(RestartButton_OnClick);
+            nextLevelButton.onClick.RemoveListener(NextLevelButton_OnClick);
         }
     }
 }

@@ -26,6 +26,16 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
 - No Bloom, no hint highlighting for now.
 
+## Levels (user's decisions, 2026-11-30)
+
+- 9 levels, sides in any order: 5x5x5, 5x5x7, 5x5x9, 7x7x5, 7x7x7, 9x9x5, 7x7x9, 9x9x7, 9x9x9. Relics in order: Frog, Fish, Turtle, Bird, Lizard, Snake, Monkey, Head, Sun.
+- The screen aspect turns the grid when a round starts: landscape gets the two longest sides as X and Z, portrait the longest as Y (`GridOrientation`).
+- Every round is a new random puzzle. Solving a level unlocks the next; the number of solved levels is in `PlayerPrefs` (`Relic.CompletedLevels`, reset with the context menu of `LevelProgression`).
+- Data: `Level` assets and `Level Set` in `Assets/_Project/Levels`. Scene: `Level Progression` and `Relic View` (shows the relic of the current level at the origin).
+- Level selection and the relic showcase (gallery) come later.
+- The size fields stay in the HUD as a hidden testing tool (`Size Fields` object switched off).
+- Generation speed is not a concern (user's decision).
+
 ## Controls
 
 - One global input component, not a handler per piece. Left click or a quick tap (under 0.5 s, little movement) removes a piece; right or middle mouse drag or a dragging finger orbits the camera around the relic, the rotation equals the pointer movement (no joystick). A press that starts on the interface is ignored by the puzzle.
@@ -39,9 +49,11 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 
 3x3x3 0.6 ms; 5x5x5 22 ms (one 369 ms spike); 7x7x7 59 ms; 8x8x8 199 ms (max 638 ms), all filled without holes. 10x10x10 mean 2.1 s (max 13 s); 12x12x12 25 s with holes in most seeds. Generation blocks the main thread. `PuzzleBoard.SetSize` clamps every axis to 1..12.
 
-## Test UI
+The user measures much shorter times than the table above (2026-11-30): 9x9x9 a fraction of a second, 11x11x11 under 2 s. Do not raise generation speed as a risk without a new measurement.
 
-Three size fields (X, Y, Z, 5, 5, 5 at the start) and a New game button at the top, an FPS counter in the bottom left corner, a "Relic found!" panel on win. The button reads the fields, gives the size to the board and restarts the round.
+## HUD
+
+The level number and a New game button at the top (a new puzzle of the same level), an FPS counter in the bottom left corner, a "Relic found!" panel with a Next level button on win. When the hidden size fields are switched on, New game reads them.
 
 ## Open items
 

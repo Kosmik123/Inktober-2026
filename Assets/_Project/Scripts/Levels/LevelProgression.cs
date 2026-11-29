@@ -1,0 +1,112 @@
+using System;
+using Inktober2026.Game;
+using Inktober2026.Puzzle;
+using UnityEngine;
+
+namespace Inktober2026.Levels
+{
+    /// <summary>
+    /// Leads the player through the levels: gives the size of the current one to the <see cref="PuzzleBoard"/>,
+    /// remembers the solved levels in the player preferences and starts the next round.
+    /// The grid is turned to suit the screen at the moment its round starts, not while it is played.
+    /// </summary>
+    public class LevelProgression : MonoBehaviour
+    {
+        /// <summary>Raised after another level became the current one; the argument is that level.</summary>
+        public event Action<Level> OnLevelChanged;
+
+        [SerializeField]
+        private GameFlow gameFlow;
+
+        [SerializeField]
+        private PuzzleBoard board;
+
+        [SerializeField]
+        private LevelSet levelSet;
+
+        [Tooltip("The aspect ratio of this camera decides how the grid is turned.")]
+        [SerializeField]
+        private Camera worldCamera;
+
+        [Tooltip("The player preferences key that keeps the number of solved levels.")]
+        [SerializeField]
+        private string saveKey = "Relic.CompletedLevels";
+
+        private LevelProgress progress;
+
+        // Created at the first use, so that components that wake up earlier can already read the current level.
+        private LevelProgress Progress => progress ??= new LevelProgress(levelSet.Levels.Count, PlayerPrefs.GetInt(saveKey, 0));
+
+        public int CurrentIndex => Progress.CurrentIndex;
+
+        public int LevelsCount => Progress.LevelsCount;
+
+        public bool HasNextLevel => Progress.HasNext;
+
+        public Level CurrentLevel => levelSet.Levels[Progress.CurrentIndex];
+
+        private void Reset()
+        {
+            gameFlow = FindAnyObjectByType<GameFlow>();
+            board = FindAnyObjectByType<PuzzleBoard>();
+            worldCamera = Camera.main;
+        }
+
+        private void OnEnable()
+        {
+            gameFlow.OnStateChanged += GameFlow_OnStateChanged;
+            // Every OnEnable runs before the first Start, in which the game flow sets up the first round.
+            ApplyCurrentLevel();
+        }
+
+        /// <summary>Starts a new round of the current level, with a new puzzle.</summary>
+        public void RestartLevel()
+        {
+            ApplyCurrentLevel();
+            gameFlow.Restart();
+        }
+
+        /// <summary>Starts the next level, when there is one and the current level is solved.</summary>
+        public void StartNextLevel()
+        {
+            if (Progress.TryAdvance() == false)
+                return;
+
+            ApplyCurrentLevel();
+            OnLevelChanged?.Invoke(CurrentLevel);
+            gameFlow.Restart();
+        }
+
+        [ContextMenu("Reset Progress")]
+        private void ResetProgress()
+        {
+            PlayerPrefs.DeleteKey(saveKey);
+            progress = null;
+            if (Application.isPlaying == false)
+                return;
+
+            OnLevelChanged?.Invoke(CurrentLevel);
+            RestartLevel();
+        }
+
+        private void ApplyCurrentLevel()
+        {
+            board.SetSize(CurrentLevel.GetGridSize(worldCamera.aspect));
+        }
+
+        private void GameFlow_OnStateChanged(GameState state)
+        {
+            if (state != GameState.Won)
+                return;
+
+            Progress.CompleteCurrent();
+            PlayerPrefs.SetInt(saveKey, Progress.CompletedCount);
+            PlayerPrefs.Save();
+        }
+
+        private void OnDisable()
+        {
+            gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
+        }
+    }
+}

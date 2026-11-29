@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ff78a630abaa80409d2c7f3e6fe6aca, type: 3}
+  m_Name: Level Set
+  m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Levels.LevelSet
+  levels:
+  - {fileID: 11400000, guid: 4d3f588ef119bd5439fa5209994a8cf9, type: 2}
+  - {fileID: 11400000, guid: 4311fc150dde7ca478850aa4af5c9ee1, type: 2}
+  - {fileID: 11400000, guid: a9ebee781e2f71447baab1b802a735d4, type: 2}
+  - {fileID: 11400000, guid: 49180fec5d1254949aeec6c46edc9ff6, type: 2}
+  - {fileID: 11400000, guid: e1b731e59cf71c64bba425285b892625, type: 2}
+  - {fileID: 11400000, guid: a9055ed32b747b349b40c56444dab6b4, type: 2}
+  - {fileID: 11400000, guid: 87b18f72b652cf343839640e68576e4c, type: 2}
+  - {fileID: 11400000, guid: 5278530cd7c23ae49be2cb5a54717caf, type: 2}
+  - {fileID: 11400000, guid: 31e5576d0b1aec940be4464e53538932, type: 2}

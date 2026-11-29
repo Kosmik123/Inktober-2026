@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40c4a894ce965f740ba1de002650ca8a, type: 3}
+  m_Name: Level 2
+  m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Levels.Level
+  dimensions: {x: 5, y: 5, z: 7}
+  relicPrefab: {fileID: 1294292541722373970, guid: 5fdaa8bc566383543b34cb85de04cac6, type: 3}
