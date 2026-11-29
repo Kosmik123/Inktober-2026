@@ -17,7 +17,7 @@ namespace Inktober2026.Levels
 
         private void OnEnable()
         {
-            progression.OnLevelChanged += Progression_OnLevelChanged;
+            progression.OnLevelChanged += Show;
             Show(progression.CurrentLevel);
         }
 
@@ -29,14 +29,9 @@ namespace Inktober2026.Levels
             relic = Instantiate(level.RelicPrefab, transform);
         }
 
-        private void Progression_OnLevelChanged(Level level)
-        {
-            Show(level);
-        }
-
         private void OnDisable()
         {
-            progression.OnLevelChanged -= Progression_OnLevelChanged;
+            progression.OnLevelChanged -= Show;
         }
     }
 }

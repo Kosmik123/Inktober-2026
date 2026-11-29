@@ -70,7 +70,7 @@ namespace Inktober2026.UI
             gameFlow.OnStateChanged += GameFlow_OnStateChanged;
             progression.OnLevelChanged += Progression_OnLevelChanged;
             restartButton.onClick.AddListener(RestartButton_OnClick);
-            nextLevelButton.onClick.AddListener(NextLevelButton_OnClick);
+            nextLevelButton.onClick.AddListener(progression.StartNextLevel);
             ShowWonPanel(gameFlow.State == GameState.Won);
             ShowLevel();
             ShowSize(board.Size);
@@ -137,17 +137,12 @@ namespace Inktober2026.UI
             progression.RestartLevel();
         }
 
-        private void NextLevelButton_OnClick()
-        {
-            progression.StartNextLevel();
-        }
-
         private void OnDisable()
         {
             gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
             progression.OnLevelChanged -= Progression_OnLevelChanged;
             restartButton.onClick.RemoveListener(RestartButton_OnClick);
-            nextLevelButton.onClick.RemoveListener(NextLevelButton_OnClick);
+            nextLevelButton.onClick.RemoveListener(progression.StartNextLevel);
         }
     }
 }

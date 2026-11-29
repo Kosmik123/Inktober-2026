@@ -39,7 +39,7 @@ namespace Inktober2026.Cameras
 
         private void OnEnable()
         {
-            board.OnGridCreated += Board_OnGridCreated;
+            board.OnGridCreated += SetGrid;
             if (board.Grid != null)
                 SetGrid(board.Grid);
         }
@@ -88,14 +88,9 @@ namespace Inktober2026.Cameras
             orbitCamera.SetDistance(CalculateDistance(radius * margin, lastFieldOfView, lastAspect));
         }
 
-        private void Board_OnGridCreated(ArrowGrid grid)
-        {
-            SetGrid(grid);
-        }
-
         private void OnDisable()
         {
-            board.OnGridCreated -= Board_OnGridCreated;
+            board.OnGridCreated -= SetGrid;
         }
     }
 }

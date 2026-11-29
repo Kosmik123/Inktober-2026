@@ -113,9 +113,9 @@ namespace Inktober2026.Puzzle
 
         private void OnEnable()
         {
-            board.OnGridCreated += Board_OnGridCreated;
-            board.OnPieceRemoved += Board_OnPieceRemoved;
-            board.OnRemovalBlocked += Board_OnRemovalBlocked;
+            board.OnGridCreated += Show;
+            board.OnPieceRemoved += SlideOut;
+            board.OnRemovalBlocked += Bump;
         }
 
         private void Update()
@@ -342,21 +342,6 @@ namespace Inktober2026.Puzzle
                 bumps.Remove(piece);
         }
 
-        private void Board_OnGridCreated(ArrowGrid newGrid)
-        {
-            Show(newGrid);
-        }
-
-        private void Board_OnPieceRemoved(ArrowPiece piece)
-        {
-            SlideOut(piece);
-        }
-
-        private void Board_OnRemovalBlocked(ArrowPiece piece)
-        {
-            Bump(piece);
-        }
-
         private static void DestroyObject(GameObject pieceObject)
         {
             if (pieceObject == null)
@@ -381,9 +366,9 @@ namespace Inktober2026.Puzzle
 
         private void OnDisable()
         {
-            board.OnGridCreated -= Board_OnGridCreated;
-            board.OnPieceRemoved -= Board_OnPieceRemoved;
-            board.OnRemovalBlocked -= Board_OnRemovalBlocked;
+            board.OnGridCreated -= Show;
+            board.OnPieceRemoved -= SlideOut;
+            board.OnRemovalBlocked -= Bump;
         }
 
         private void OnDestroy()
