@@ -8,8 +8,9 @@ namespace Inktober2026.Controls
 {
     /// <summary>
     /// The only handler of the player's input in the puzzle. A quick press and release on a piece (a tap, or a left click)
-    /// removes it. Moving the pointer while the orbit action is held (the right or the middle mouse button, or a finger on the screen)
-    /// turns the camera. A touch that lasts longer than <see cref="maxTapDuration"/>, or that moves, is not a tap.
+    /// removes it. Dragging turns the camera, and what drags depends on the platform: in a web build it is the select action
+    /// (the left mouse button, or a finger), elsewhere it is the orbit action (the right or the middle mouse button, or a finger).
+    /// A press that lasts longer than <see cref="maxTapDuration"/>, or that moves, is not a tap.
     /// </summary>
     public class PuzzleInput : MonoBehaviour
     {
@@ -37,6 +38,10 @@ namespace Inktober2026.Controls
 
         [SerializeField]
         private InputActionReference deltaAction;
+
+        [Tooltip("In the editor, drag to turn the camera the way the web build does.")]
+        [SerializeField]
+        private bool simulateWebInEditor;
 
         [Header("Tap")]
         [Tooltip("A press that lasts longer than this many seconds is not a tap.")]
@@ -80,15 +85,20 @@ namespace Inktober2026.Controls
             if (isSelecting && isDragging == false)
                 isDragging = (positionAction.action.ReadValue<Vector2>() - selectStartPosition).magnitude > dragThreshold;
 
-            if (orbitAction.action.IsPressed() == false || isStartedOverUi)
+            if (DragToOrbitAction.action.IsPressed() == false || isStartedOverUi)
                 return;
 
-            // A finger presses select and orbit together, so it turns the view only once it is dragging.
+            // A press that can still be a tap (the left button in a web build, or a finger) turns the view only once it is dragging.
             if (isSelecting && isDragging == false)
                 return;
 
             orbitCamera.Rotate(deltaAction.action.ReadValue<Vector2>());
         }
+
+        private InputActionReference DragToOrbitAction => IsWebControls ? selectAction : orbitAction;
+
+        private bool IsWebControls => Application.platform == RuntimePlatform.WebGLPlayer
+            || (Application.isEditor && simulateWebInEditor);
 
         private void SelectAction_Started(InputAction.CallbackContext context)
         {

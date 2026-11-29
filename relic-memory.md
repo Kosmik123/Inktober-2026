@@ -38,7 +38,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 
 ## Controls
 
-- One global input component, not a handler per piece. Left click or a quick tap (under 0.5 s, little movement) removes a piece; right or middle mouse drag or a dragging finger orbits the camera around the relic, the rotation equals the pointer movement (no joystick). A press that starts on the interface is ignored by the puzzle.
+- One global input component, not a handler per piece. Left click or a quick tap (under 0.5 s, little movement) removes a piece. Dragging orbits the camera around the relic: in the WebGL build with the **left** mouse button (or a finger), in standalone builds with the **right or middle** mouse button (or a finger) — user's decision, 2026-11-30 (`PuzzleInput`, `simulateWebInEditor` to try the web way in the editor). While orbiting, the rotation equals the pointer movement (no joystick). A press that starts on the interface is ignored by the puzzle.
 
 ## Architecture
 
@@ -49,7 +49,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 
 3x3x3 0.6 ms; 5x5x5 22 ms (one 369 ms spike); 7x7x7 59 ms; 8x8x8 199 ms (max 638 ms), all filled without holes. 10x10x10 mean 2.1 s (max 13 s); 12x12x12 25 s with holes in most seeds. Generation blocks the main thread. `PuzzleBoard.SetSize` clamps every axis to 1..12.
 
-The user measures much shorter times than the table above (2026-11-30): 9x9x9 a fraction of a second, 11x11x11 under 2 s. Do not raise generation speed as a risk without a new measurement.
+The user sees much shorter times than the table above (2026-11-30): 9x9x9 a fraction of a second, 11x11x11 under 2 s. This is the user's rough impression, **not an accurate measurement** (they did not time it precisely). Do not raise generation speed as a risk without a new measurement.
 
 ## HUD
 
