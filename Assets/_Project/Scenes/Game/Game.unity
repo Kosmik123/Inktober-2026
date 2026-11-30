@@ -587,7 +587,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4728301726201637628, guid: e83c21855d82c304891173bbb73db0b9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -100
       objectReference: {fileID: 0}
     - target: {fileID: 4728301726201637628, guid: e83c21855d82c304891173bbb73db0b9, type: 3}
       propertyPath: m_LocalPosition.z
@@ -965,6 +965,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 81417638073954765, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1608697060646050728, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -988,22 +992,6 @@ PrefabInstance:
     - target: {fileID: 1608697060646050728, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2408202625608739047, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4279900698
-      objectReference: {fileID: 0}
-    - target: {fileID: 2408202625608739047, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 4401644788432864577, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4282438143
-      objectReference: {fileID: 0}
-    - target: {fileID: 4401644788432864577, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 4758055244676737263, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_Name
@@ -1132,14 +1120,6 @@ PrefabInstance:
     - target: {fileID: 8659168764037816978, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9033024754821246858, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 2573624934
-      objectReference: {fileID: 0}
-    - target: {fileID: 9033024754821246858, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
