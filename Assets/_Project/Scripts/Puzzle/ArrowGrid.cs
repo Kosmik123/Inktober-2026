@@ -128,7 +128,14 @@ namespace Inktober2026.Puzzle
         /// </summary>
         public bool TryRaycast(Vector3 origin, Vector3 direction, out ArrowPiece piece)
         {
+            return TryRaycast(origin, direction, out piece, out _);
+        }
+
+        /// <summary>The same, also telling whether what the line meets first is the relic.</summary>
+        public bool TryRaycast(Vector3 origin, Vector3 direction, out ArrowPiece piece, out bool hitsRelic)
+        {
             piece = null;
+            hitsRelic = false;
             if (direction == Vector3.zero || TryGetEntryDistance(origin, direction, out float entry) == false)
                 return false;
 
@@ -154,7 +161,10 @@ namespace Inktober2026.Puzzle
             while (IsInside(cell))
             {
                 if (cell == RelicCell)
+                {
+                    hitsRelic = true;
                     return false;
+                }
 
                 piece = occupancy[cell.x, cell.y, cell.z];
                 if (piece != null)

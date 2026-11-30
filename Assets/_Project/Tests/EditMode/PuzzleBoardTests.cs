@@ -23,6 +23,43 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void TheRelicWinsTheRoundOnlyWhenNoPieceIsLeft()
+        {
+            var flowHost = new GameObject("Game Flow");
+            var flow = flowHost.AddComponent<Inktober2026.Game.GameFlow>();
+            var serialized = new UnityEditor.SerializedObject(board);
+            serialized.FindProperty("gameFlow").objectReferenceValue = flow;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            board.SetSize(new Vector3Int(3, 3, 3));
+            // OnEnable does not run in edit mode, so the board makes its grid when it is told to.
+            typeof(PuzzleBoard).GetMethod("CreateGrid", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(board, null);
+            int blocked = 0;
+            board.OnRelicBlocked += () => blocked++;
+
+            Assert.IsFalse(board.TryTakeRelic());
+            Assert.AreEqual(1, blocked);
+
+            bool isRemoving = true;
+            while (isRemoving)
+            {
+                isRemoving = false;
+                foreach (var piece in new System.Collections.Generic.List<ArrowPiece>(board.Grid.Pieces))
+                    if (board.Grid.CanRemove(piece))
+                        isRemoving |= board.TryRemove(piece);
+            }
+
+            Assert.AreEqual(0, board.Grid.Pieces.Count);
+            Assert.AreEqual(Inktober2026.Game.GameState.Playing, flow.State, "the last piece does not win");
+            Assert.IsTrue(board.TryTakeRelic());
+            Assert.AreEqual(Inktober2026.Game.GameState.Won, flow.State);
+            Assert.IsFalse(board.TryTakeRelic(), "only once");
+            Assert.AreEqual(1, blocked);
+
+            Object.DestroyImmediate(flowHost);
+        }
+
+        [Test]
         public void SizeStartsAsFiveByFiveByFive()
         {
             Assert.AreEqual(new Vector3Int(5, 5, 5), board.Size);

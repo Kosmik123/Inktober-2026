@@ -7,7 +7,8 @@ namespace Inktober2026.Puzzle
     /// <summary>
     /// The component that holds the <see cref="ArrowGrid"/> of the round. The grid stays a plain C# class,
     /// this component creates a new one every time the round is set up (the Ready state of <see cref="GameFlow"/>),
-    /// forwards its changes as events and tells <see cref="GameFlow"/> when the player starts and when the grid is empty.
+    /// forwards its changes as events and tells <see cref="GameFlow"/> when the player starts and when they take the relic,
+    /// which wins the round and is possible once the grid is empty.
     /// </summary>
     public class PuzzleBoard : MonoBehaviour
     {
@@ -19,6 +20,9 @@ namespace Inktober2026.Puzzle
 
         /// <summary>Raised when the player tried to remove a piece that is blocked; the argument is that piece.</summary>
         public event Action<ArrowPiece> OnRemovalBlocked;
+
+        /// <summary>Raised when the player tried to take the relic while there are pieces in the grid.</summary>
+        public event Action OnRelicBlocked;
 
         [SerializeField]
         private GameFlow gameFlow;
@@ -148,6 +152,27 @@ namespace Inktober2026.Puzzle
             return true;
         }
 
+        /// <summary>
+        /// Takes the relic and wins the round, when no piece is left in the grid, near the relic or not.
+        /// Otherwise raises <see cref="OnRelicBlocked"/>. Nothing happens once the round is won. Returns whether the relic was taken.
+        /// </summary>
+        public bool TryTakeRelic()
+        {
+            if (Grid == null || gameFlow.State == GameState.Won)
+                return false;
+
+            if (Grid.Pieces.Count > 0)
+            {
+                OnRelicBlocked?.Invoke();
+                return false;
+            }
+
+            // A grid that never had a piece is won without a move before.
+            gameFlow.BeginRound();
+            gameFlow.Win();
+            return true;
+        }
+
         private void CreateGrid()
         {
             if (Grid != null)
@@ -185,8 +210,6 @@ namespace Inktober2026.Puzzle
         private void Grid_OnPieceRemoved(ArrowPiece piece)
         {
             OnPieceRemoved?.Invoke(piece);
-            if (Grid.Pieces.Count == 0)
-                gameFlow.Win();
         }
 
         private void OnDisable()

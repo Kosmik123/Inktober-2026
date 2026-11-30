@@ -242,11 +242,11 @@ namespace Inktober2026.Puzzle
         }
 
         /// <summary>Finds the piece of the grid that a ray in the world hits first, through the cells of the grid.</summary>
-        public bool TryPick(Ray worldRay, ArrowGrid pickedGrid, out ArrowPiece piece)
+        public bool TryPick(Ray worldRay, ArrowGrid pickedGrid, out ArrowPiece piece, out bool hitsRelic)
         {
             var origin = transform.InverseTransformPoint(worldRay.origin) + (Vector3)pickedGrid.RelicCell;
             var direction = transform.InverseTransformDirection(worldRay.direction);
-            return pickedGrid.TryRaycast(origin, direction, out piece);
+            return pickedGrid.TryRaycast(origin, direction, out piece, out hitsRelic);
         }
 
         /// <summary>Takes the object of the piece away at once.</summary>

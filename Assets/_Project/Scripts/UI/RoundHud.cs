@@ -1,3 +1,4 @@
+using Inktober2026.Cameras;
 using Inktober2026.Game;
 using Inktober2026.Levels;
 using Inktober2026.Puzzle;
@@ -9,7 +10,8 @@ namespace Inktober2026.UI
 {
     /// <summary>
     /// The buttons and messages of the round: the number of the level, the button that starts the level again,
-    /// and the won panel (shown in the <see cref="GameState.Won"/> state) with the button that goes to the next level.
+    /// and the won panel with the button that goes to the next level. The panel of a won round waits for the
+    /// <see cref="VictoryCamera"/> to arrive.
     /// The size fields are a testing tool and are switched off for the player. When they are switched on,
     /// the restart button reads them instead of using the size of the level; a field that is empty or is not a number
     /// keeps the current size of its axis, and the fields show the size that was really used.
@@ -52,6 +54,9 @@ namespace Inktober2026.UI
         private TMP_InputField sizeZField;
 
         [Header("Won")]
+        [SerializeField]
+        private VictoryCamera victoryCamera;
+
         [Tooltip("Shown only when the round is won.")]
         [SerializeField]
         private GameObject wonPanel;
@@ -65,6 +70,7 @@ namespace Inktober2026.UI
             gameFlow = FindAnyObjectByType<GameFlow>();
             board = FindAnyObjectByType<PuzzleBoard>();
             progression = FindAnyObjectByType<LevelProgression>();
+            victoryCamera = FindAnyObjectByType<VictoryCamera>();
         }
 
         private void OnEnable()
@@ -74,7 +80,8 @@ namespace Inktober2026.UI
             restartButton.onClick.AddListener(RestartButton_OnClick);
             nextLevelButton.onClick.AddListener(progression.StartNextLevel);
             resetProgressButton.onClick.AddListener(progression.ResetProgress);
-            ShowWonPanel(gameFlow.State == GameState.Won);
+            victoryCamera.OnFinished += VictoryCamera_OnFinished;
+            ShowWonPanel(false);
             ShowLevel();
             ShowSize(board.Size);
         }
@@ -119,9 +126,16 @@ namespace Inktober2026.UI
 
         private void GameFlow_OnStateChanged(GameState state)
         {
-            ShowWonPanel(state == GameState.Won);
+            if (state != GameState.Won)
+                ShowWonPanel(false);
+
             if (state == GameState.Ready)
                 ShowSize(board.Size);
+        }
+
+        private void VictoryCamera_OnFinished()
+        {
+            ShowWonPanel(true);
         }
 
         private void Progression_OnLevelChanged(Level level)
@@ -147,6 +161,7 @@ namespace Inktober2026.UI
             restartButton.onClick.RemoveListener(RestartButton_OnClick);
             resetProgressButton.onClick.RemoveListener(progression.ResetProgress);
             nextLevelButton.onClick.RemoveListener(progression.StartNextLevel);
+            victoryCamera.OnFinished -= VictoryCamera_OnFinished;
         }
     }
 }

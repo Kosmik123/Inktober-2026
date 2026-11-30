@@ -30,6 +30,9 @@ namespace Inktober2026.Cameras
         [SerializeField]
         private float distance;
 
+        /// <summary>How far the camera is from the target.</summary>
+        public float Distance => distance;
+
         private void Awake()
         {
             ReadCurrentPose();

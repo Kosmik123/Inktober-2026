@@ -8,7 +8,7 @@ namespace Inktober2026.Controls
 {
     /// <summary>
     /// The only handler of the player's input in the puzzle. A quick press and release on a piece (a tap, or a left click)
-    /// removes it. Dragging turns the camera, and what drags depends on the platform: in a web build it is the select action
+    /// removes it, and one on the relic tries to take the relic. Dragging turns the camera, and what drags depends on the platform: in a web build it is the select action
     /// (the left mouse button, or a finger), elsewhere it is the orbit action (the right or the middle mouse button, or a finger).
     /// A press that lasts longer than <see cref="maxTapDuration"/>, or that moves, is not a tap.
     /// </summary>
@@ -134,8 +134,14 @@ namespace Inktober2026.Controls
                 return;
 
             var ray = worldCamera.ScreenPointToRay(screenPosition);
-            if (view.TryPick(ray, board.Grid, out var piece))
+            if (view.TryPick(ray, board.Grid, out var piece, out bool hitsRelic))
+            {
                 board.TryRemove(piece);
+                return;
+            }
+
+            if (hitsRelic)
+                board.TryTakeRelic();
         }
 
         private void OnDisable()

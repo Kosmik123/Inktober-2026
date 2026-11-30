@@ -30,6 +30,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - The relics glow with a pulsing emission (user's wish, 2026-11-30): `RelicEmissionPulse` on the base `Relic` prefab multiplies each material's own emission color through a `MaterialPropertyBlock`; no custom shader.
 - The procedural stone meshes have box-mapped UVs and tangents (`FlatMeshBuilder`): one mesh unit is one UV unit, the middle of a side is the middle of the texture. Every block shows the same part of the texture; a random `_BaseMap_ST` offset per stone was mentioned as an option, not done.
 - Removed pieces dissolve by dithering over the last `fadeDistance` (12) cells of their flight (user's wish, 2026-11-30). Only the dissolving stones switch to a material of `Shaders/DitherFadeLit.shader`, which copies the stone material (base map and color, normal map, metallic, smoothness, fog) and stays opaque; their shadows are switched off. If the stone material gets other features (emission, occlusion, a custom shader), the fade shader has to learn them too.
+- Winning (user's design, 2026-11-30): the player has to tap the relic once no piece is left in the grid; earlier the relic only shakes (`RelicRotation`, Y angle curve). A won round: `VictoryCamera` switches off `PuzzleInput` and the camera fit, moves FOV and local Z (minus the distance to the relic) from their current values to end values along two curves, while the relic spins; the won panel appears when the camera arrives.
 - No Bloom, no hint highlighting for now.
 
 ## Levels (user's decisions, 2026-11-30)
