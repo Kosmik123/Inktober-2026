@@ -2,6 +2,8 @@ using Bipolar.ProceduralMeshes;
 using System.Collections.Generic;
 using Inktober2026.Relic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace Inktober2026.Puzzle
 {
@@ -16,6 +18,7 @@ namespace Inktober2026.Puzzle
         private const float DefaultStoneSize = 0.82f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int VisibilityId = Shader.PropertyToID("_Visibility");
 
         [SerializeField]
         private PuzzleBoard board;
@@ -81,6 +84,14 @@ namespace Inktober2026.Puzzle
         [SerializeField, Min(0)]
         private int flyAwayDistance = 20;
 
+        [Tooltip("A removed piece dissolves over this many of the last cells of its flight. Zero makes it vanish at once.")]
+        [SerializeField, Min(0f)]
+        private float fadeDistance = 12f;
+
+        [Tooltip("Draws the dissolving stones: it takes the values of the stone material and drops a growing share of the pixels.")]
+        [SerializeField]
+        private Shader fadeShader;
+
         [Tooltip("What a blocked piece does: moves up to what blocks it, or only nudges.")]
         [SerializeField]
         private BumpMode bumpMode = BumpMode.ToObstacle;
@@ -106,6 +117,7 @@ namespace Inktober2026.Puzzle
         private BodyBlockProceduralMesh defaultBlockMesh;
         private HeadProceduralMesh defaultHeadMesh;
         private SphereProceduralMesh defaultJointMesh;
+        private Material fadeMaterial;
 
         private void Reset()
         {
@@ -257,7 +269,9 @@ namespace Inktober2026.Puzzle
             var path = new PiecePath(piece, grid.Size, flyAwayDistance);
             int stonesCount = piece.Cells.Count;
             var motion = PieceMotion.CreateSlide(path, GetParts(pieceObject, 0, stonesCount), slideSpeed, GetJoints(pieceObject, stonesCount));
-            slides.Add(new SlidingPiece(pieceObject, motion));
+            // Taken now, while every part is switched on.
+            var renderers = pieceObject.GetComponentsInChildren<MeshRenderer>();
+            slides.Add(new SlidingPiece(pieceObject, motion, path, renderers, stonesCount));
         }
 
         /// <summary>
@@ -369,10 +383,54 @@ namespace Inktober2026.Puzzle
             {
                 slides[i].Motion.Advance(Time.deltaTime);
                 if (slides[i].Motion.IsFinished == false)
+                {
+                    Fade(slides[i]);
                     continue;
+                }
 
                 DestroyObject(slides[i].PieceObject);
                 slides.RemoveAt(i);
+            }
+        }
+
+        private void Fade(SlidingPiece slide)
+        {
+            if (fadeShader == null || stoneMaterial == null)
+                return;
+
+            for (int i = 0; i < slide.Renderers.Length; i++)
+            {
+                // The stones come first, then the joints, which ride half a cell ahead of the stone with the same number.
+                float place = i < slide.StonesCount ? i : i - slide.StonesCount + 0.5f;
+                float visibility = PieceMotion.CalculateVisibility(place + slide.Motion.Offset, slide.Path.EndIndex, fadeDistance);
+                if (visibility >= 1f)
+                    continue;
+
+                var partRenderer = slide.Renderers[i];
+                if (partRenderer.sharedMaterial != FadeMaterial)
+                {
+                    // Only the dissolving stones pay for the dropped pixels; the grid keeps its own material.
+                    partRenderer.sharedMaterial = FadeMaterial;
+                    partRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                }
+
+                partRenderer.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetFloat(VisibilityId, visibility);
+                partRenderer.SetPropertyBlock(propertyBlock);
+            }
+        }
+
+        private Material FadeMaterial
+        {
+            get
+            {
+                if (fadeMaterial == null)
+                {
+                    fadeMaterial = new Material(fadeShader) { name = $"{stoneMaterial.name} (Fading)" };
+                    fadeMaterial.CopyPropertiesFromMaterial(stoneMaterial);
+                }
+
+                return fadeMaterial;
             }
         }
 
@@ -404,7 +462,7 @@ namespace Inktober2026.Puzzle
                 DestroyImmediate(pieceObject);
         }
 
-        private static void DestroyAsset(ScriptableObject asset)
+        private static void DestroyAsset(Object asset)
         {
             if (asset == null)
                 return;
@@ -427,15 +485,25 @@ namespace Inktober2026.Puzzle
             DestroyAsset(defaultBlockMesh);
             DestroyAsset(defaultHeadMesh);
             DestroyAsset(defaultJointMesh);
+            DestroyAsset(fadeMaterial);
         }
 
         private readonly struct SlidingPiece
         {
-            public SlidingPiece(GameObject pieceObject, PieceMotion motion)
+            public SlidingPiece(GameObject pieceObject, PieceMotion motion, PiecePath path, MeshRenderer[] renderers, int stonesCount)
             {
                 PieceObject = pieceObject;
                 Motion = motion;
+                Path = path;
+                Renderers = renderers;
+                StonesCount = stonesCount;
             }
+
+            public PiecePath Path { get; }
+
+            public MeshRenderer[] Renderers { get; }
+
+            public int StonesCount { get; }
 
             public GameObject PieceObject { get; }
 

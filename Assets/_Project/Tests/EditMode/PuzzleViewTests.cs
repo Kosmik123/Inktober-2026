@@ -70,6 +70,25 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void TheViewPrefabHasAFadeShaderThatTheGraphicsDeviceCanUse()
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Puzzle View.prefab");
+            var serialized = new UnityEditor.SerializedObject(prefab.GetComponent<PuzzleView>());
+
+            var shader = (Shader)serialized.FindProperty("fadeShader").objectReferenceValue;
+
+            Assert.IsNotNull(shader);
+            Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader));
+            var material = new Material(shader);
+            for (int pass = 0; pass < material.passCount; pass++)
+                UnityEditor.ShaderUtil.CompilePass(material, pass, true);
+
+            var errors = string.Join("\n", System.Array.ConvertAll(UnityEditor.ShaderUtil.GetShaderMessages(shader), message => message.message));
+            Object.DestroyImmediate(material);
+            Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader), errors);
+        }
+
+        [Test]
         public void RemoveTakesTheObjectAwayAtOnce()
         {
             view.Show(grid);
