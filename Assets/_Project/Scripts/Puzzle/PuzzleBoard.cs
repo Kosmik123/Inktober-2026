@@ -52,9 +52,16 @@ namespace Inktober2026.Puzzle
         [SerializeField]
         private int fixedSeed;
 
+        [Header("Preparing in the background")]
+        [Tooltip("Milliseconds of every frame spent on generating the grids that will be needed next.")]
+        [SerializeField, Min(0.1f)]
+        private float backgroundBudget = 4f;
+
         [Header("States")]
         [SerializeField]
         private int seed;
+
+        private readonly PreparedPuzzles prepared = new PreparedPuzzles();
 
         public ArrowGrid Grid { get; private set; }
 
@@ -71,13 +78,37 @@ namespace Inktober2026.Puzzle
             gameFlow.OnStateChanged += GameFlow_OnStateChanged;
         }
 
+        private void Update()
+        {
+            prepared.Advance(backgroundBudget);
+        }
+
+        /// <summary>
+        /// Starts to generate, a little in every frame, grids that are likely to be needed next, the most urgent first.
+        /// Sizes that are not on the list any more are forgotten. A round whose size was prepared uses that grid,
+        /// also when the sides come in another order; what is not finished yet is then done at once.
+        /// </summary>
+        public void PrepareGrids(params Vector3Int[] sizes)
+        {
+            var clamped = new Vector3Int[sizes.Length];
+            for (int i = 0; i < sizes.Length; i++)
+                clamped[i] = Clamp(sizes[i]);
+
+            prepared.Prepare(clamped, CreateJob);
+        }
+
         /// <summary>
         /// Sets the size of the next generated grid, every axis kept between 1 and the maximum.
         /// The grid that is shown now does not change until the round is set up again.
         /// </summary>
         public void SetSize(Vector3Int newSize)
         {
-            size = new Vector3Int(
+            size = Clamp(newSize);
+        }
+
+        private Vector3Int Clamp(Vector3Int newSize)
+        {
+            return new Vector3Int(
                 Mathf.Clamp(newSize.x, 1, maxAxisSize),
                 Mathf.Clamp(newSize.y, 1, maxAxisSize),
                 Mathf.Clamp(newSize.z, 1, maxAxisSize));
@@ -109,11 +140,24 @@ namespace Inktober2026.Puzzle
             if (Grid != null)
                 Grid.OnPieceRemoved -= Grid_OnPieceRemoved;
 
-            seed = useFixedSeed ? fixedSeed : UnityEngine.Random.Range(0, int.MaxValue);
-            var settings = new PuzzleGenerationSettings(size, minLength, maxLength, randomness, attempts);
-            Grid = ArrowPuzzleGenerator.Generate(settings, seed);
+            if (prepared.TryTake(size, out var grid, out int usedSeed) == false)
+            {
+                var job = CreateJob(size);
+                grid = job.Complete();
+                usedSeed = job.Seed;
+            }
+
+            seed = usedSeed;
+            Grid = grid;
             Grid.OnPieceRemoved += Grid_OnPieceRemoved;
             OnGridCreated?.Invoke(Grid);
+        }
+
+        private PuzzleGenerationJob CreateJob(Vector3Int gridSize)
+        {
+            int newSeed = useFixedSeed ? fixedSeed : UnityEngine.Random.Range(0, int.MaxValue);
+            var settings = new PuzzleGenerationSettings(gridSize, minLength, maxLength, randomness, attempts);
+            return new PuzzleGenerationJob(settings, newSeed);
         }
 
         private void GameFlow_OnStateChanged(GameState state)

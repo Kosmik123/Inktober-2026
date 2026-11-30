@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,27 +18,42 @@ namespace Inktober2026.Puzzle
         /// </summary>
         public static ArrowGrid Generate(PuzzleGenerationSettings settings, int seed)
         {
+            using var steps = GenerateInSteps(settings, seed);
+            while (steps.MoveNext())
+                if (steps.Current != null)
+                    return steps.Current;
+
+            return null;
+        }
+
+        /// <summary>
+        /// The same work cut into short steps, so that it can be spread over many frames. Every step gives null,
+        /// except the last one, which gives the finished grid: the same one <see cref="Generate"/> returns for the seed.
+        /// </summary>
+        public static IEnumerator<ArrowGrid> GenerateInSteps(PuzzleGenerationSettings settings, int seed)
+        {
             var random = new System.Random(seed);
             ArrowGrid best = null;
             for (int attempt = 0; attempt < settings.attempts; attempt++)
             {
-                var grid = GenerateAttempt(settings, random);
-                if (best == null || grid.EmptyCellCount < best.EmptyCellCount)
+                var paths = BuildPaths(settings, random);
+                yield return null;
+
+                var result = new ArrowGrid(settings.size, settings.RelicCell);
+                var peel = PeelInSteps(paths, result, settings, random);
+                while (peel.MoveNext())
+                    yield return null;
+
+                if (best == null || result.EmptyCellCount < best.EmptyCellCount)
                 {
-                    best = grid;
+                    best = result;
                 }
 
                 if (best.EmptyCellCount == 0)
                     break;
             }
 
-            return best;
-        }
-
-        private static ArrowGrid GenerateAttempt(PuzzleGenerationSettings settings, System.Random random)
-        {
-            var paths = BuildPaths(settings, random);
-            return Peel(paths, settings, random);
+            yield return best;
         }
 
         private static List<List<Vector3Int>> BuildPaths(PuzzleGenerationSettings settings, System.Random random)
@@ -149,10 +165,10 @@ namespace Inktober2026.Puzzle
         }
 
         /// <summary>
-        /// Simulates the solution. The paths that cannot be taken out any more (when nothing has a clear line)
-        /// are left out, so their cells become holes.
+        /// Simulates the solution and fills the result with the pieces in the order they were taken out, one in a step.
+        /// The paths that cannot be taken out any more (when nothing has a clear line) are left out, so their cells become holes.
         /// </summary>
-        private static ArrowGrid Peel(List<List<Vector3Int>> paths, PuzzleGenerationSettings settings, System.Random random)
+        private static IEnumerator PeelInSteps(List<List<Vector3Int>> paths, ArrowGrid result, PuzzleGenerationSettings settings, System.Random random)
         {
             var relic = settings.RelicCell;
             var work = new ArrowGrid(settings.size, relic);
@@ -164,7 +180,6 @@ namespace Inktober2026.Puzzle
                 remaining.Add(piece);
             }
 
-            var result = new ArrowGrid(settings.size, relic);
             while (remaining.Count > 0)
             {
                 var candidates = new List<(ArrowPiece source, List<ArrowPiece> options)>();
@@ -185,9 +200,8 @@ namespace Inktober2026.Puzzle
                 work.Remove(chosen.source);
                 remaining.Remove(chosen.source);
                 result.TryAdd(oriented);
+                yield return null;
             }
-
-            return result;
         }
 
         /// <summary>The orientations (which end is the head) whose line is clear. A one-cell path can point in any direction.</summary>

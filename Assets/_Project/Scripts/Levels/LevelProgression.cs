@@ -55,6 +55,7 @@ namespace Inktober2026.Levels
         private void OnEnable()
         {
             gameFlow.OnStateChanged += GameFlow_OnStateChanged;
+            board.OnGridCreated += Board_OnGridCreated;
             // Every OnEnable runs before the first Start, in which the game flow sets up the first round.
             ApplyCurrentLevel();
         }
@@ -94,6 +95,25 @@ namespace Inktober2026.Levels
             board.SetSize(CurrentLevel.GetGridSize(worldCamera.aspect));
         }
 
+        // While a round is played, the board makes the puzzles the player can ask for next.
+        private void PrepareUpcomingGrids()
+        {
+            var restarted = CurrentLevel.GetGridSize(worldCamera.aspect);
+            if (HasNextLevel == false)
+            {
+                board.PrepareGrids(restarted);
+                return;
+            }
+
+            var next = levelSet.Levels[CurrentIndex + 1].GetGridSize(worldCamera.aspect);
+            board.PrepareGrids(next, restarted);
+        }
+
+        private void Board_OnGridCreated(ArrowGrid grid)
+        {
+            PrepareUpcomingGrids();
+        }
+
         private void GameFlow_OnStateChanged(GameState state)
         {
             if (state != GameState.Won)
@@ -107,6 +127,7 @@ namespace Inktober2026.Levels
         private void OnDisable()
         {
             gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
+            board.OnGridCreated -= Board_OnGridCreated;
         }
     }
 }
