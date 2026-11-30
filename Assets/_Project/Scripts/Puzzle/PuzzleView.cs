@@ -12,6 +12,9 @@ namespace Inktober2026.Puzzle
     /// </summary>
     public class PuzzleView : MonoBehaviour
     {
+        /// <summary>Edge of a stone made by a default mesh, in cells. The rest of the cell is the gap to the neighbor.</summary>
+        private const float DefaultStoneSize = 0.82f;
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField]
@@ -21,21 +24,13 @@ namespace Inktober2026.Puzzle
         private Material stoneMaterial;
 
         [Header("Meshes")]
-        [Tooltip("Mesh of a stone that is not the head. Stays empty to get a cube with chamfered edges.")]
+        [Tooltip("Mesh of a stone that is not the head. Stays empty to get a default body block.")]
         [SerializeField]
         private ProceduralMesh blockMesh;
 
-        [Tooltip("Mesh of the head; it must point along +Z. Stays empty to get a pyramid with a thick base.")]
+        [Tooltip("Mesh of the head; it must point along +Z. Stays empty to get a default head.")]
         [SerializeField]
         private ProceduralMesh headMesh;
-
-        [Tooltip("Edge of a generated stone, in cells. Less than 1 leaves gaps between the stones.")]
-        [SerializeField, Range(0.5f, 1f)]
-        private float stoneSize = 0.92f;
-
-        [Tooltip("How far the chamfer cuts into the edges of a generated stone, in cells.")]
-        [SerializeField, Range(0.01f, 0.2f)]
-        private float bevel = 0.07f;
 
         [Header("Joints")]
         [Tooltip("Mesh of the ball between two stones of a piece, 1 cell across. Stays empty to get a faceted ball.")]
@@ -108,9 +103,9 @@ namespace Inktober2026.Puzzle
         private readonly List<ArrowPiece> finishedBumps = new List<ArrowPiece>();
         private ArrowGrid grid;
         private MaterialPropertyBlock propertyBlock;
-        private Mesh generatedBlockMesh;
-        private Mesh generatedHeadMesh;
-        private Mesh generatedJointMesh;
+        private BodyBlockProceduralMesh defaultBlockMesh;
+        private HeadProceduralMesh defaultHeadMesh;
+        private SphereProceduralMesh defaultJointMesh;
 
         private void Reset()
         {
@@ -130,6 +125,46 @@ namespace Inktober2026.Puzzle
             AdvanceBumps();
         }
 
+        private ProceduralMesh DefaultBlockMesh
+        {
+            get
+            {
+                if (defaultBlockMesh == null)
+                {
+                    defaultBlockMesh = ScriptableObject.CreateInstance<BodyBlockProceduralMesh>();
+                    defaultBlockMesh.BaseWidth = DefaultStoneSize;
+                }
+
+                return defaultBlockMesh;
+            }
+        }
+
+        private ProceduralMesh DefaultHeadMesh
+        {
+            get
+            {
+                if (defaultHeadMesh == null)
+                {
+                    defaultHeadMesh = ScriptableObject.CreateInstance<HeadProceduralMesh>();
+                    defaultHeadMesh.BaseWidth = DefaultStoneSize;
+                    defaultHeadMesh.Length = DefaultStoneSize;
+                }
+
+                return defaultHeadMesh;
+            }
+        }
+
+        private ProceduralMesh DefaultJointMesh
+        {
+            get
+            {
+                if (defaultJointMesh == null)
+                    defaultJointMesh = ScriptableObject.CreateInstance<SphereProceduralMesh>();
+
+                return defaultJointMesh;
+            }
+        }
+
         public BumpMode BumpMode
         {
             get => bumpMode;
@@ -147,22 +182,9 @@ namespace Inktober2026.Puzzle
             Clear();
             grid = newGrid;
             propertyBlock ??= new MaterialPropertyBlock();
-            if (blockMesh == null && generatedBlockMesh == null)
-                generatedBlockMesh = StoneMeshUtility.BuildBlock(stoneSize, bevel);
-
-            if (headMesh == null && generatedHeadMesh == null)
-                generatedHeadMesh = StoneMeshUtility.BuildHead(stoneSize, stoneSize * 0.3f, stoneSize, stoneSize * 0.25f);
-
-            var blockSource = blockMesh ? blockMesh.SharedMesh : generatedBlockMesh;
-            var headSource = headMesh ? headMesh.SharedMesh : generatedHeadMesh;
-
-            if (jointMesh == null && generatedJointMesh == null)
-            {
-                generatedJointMesh = new Mesh { name = "Stone Joint" };
-                IcosphereBuilder.Build(generatedJointMesh, 1f, 1);
-            }
-
-            var jointSource = jointMesh ? jointMesh.SharedMesh : generatedJointMesh;
+            var blockSource = (blockMesh ? blockMesh : DefaultBlockMesh).SharedMesh;
+            var headSource = (headMesh ? headMesh : DefaultHeadMesh).SharedMesh;
+            var jointSource = (jointMesh ? jointMesh : DefaultJointMesh).SharedMesh;
 
             var offset = -(Vector3)grid.RelicCell;
             for (int i = 0; i < grid.Pieces.Count; i++)
@@ -382,15 +404,15 @@ namespace Inktober2026.Puzzle
                 DestroyImmediate(pieceObject);
         }
 
-        private static void DestroyMesh(Mesh mesh)
+        private static void DestroyAsset(ScriptableObject asset)
         {
-            if (mesh == null)
+            if (asset == null)
                 return;
 
             if (Application.isPlaying)
-                Destroy(mesh);
+                Destroy(asset);
             else
-                DestroyImmediate(mesh);
+                DestroyImmediate(asset);
         }
 
         private void OnDisable()
@@ -402,8 +424,9 @@ namespace Inktober2026.Puzzle
 
         private void OnDestroy()
         {
-            DestroyMesh(generatedBlockMesh);
-            DestroyMesh(generatedHeadMesh);
+            DestroyAsset(defaultBlockMesh);
+            DestroyAsset(defaultHeadMesh);
+            DestroyAsset(defaultJointMesh);
         }
 
         private readonly struct SlidingPiece
