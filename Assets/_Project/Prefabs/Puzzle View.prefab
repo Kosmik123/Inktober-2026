@@ -64,6 +64,8 @@ MonoBehaviour:
   brightnessVariation: 0.08
   slideSpeed: 10
   flyAwayDistance: 20
+  fadeDistance: 12
+  fadeShader: {fileID: 4800000, guid: e3a9c6b15f2d4807b4d8a1c7e9f05b62, type: 3}
   bumpMode: 1
   nudgeDistance: 0.1
   bumpSpeed: 8

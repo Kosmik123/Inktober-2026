@@ -127,6 +127,16 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void VisibilityDropsToNothingOverTheLastCellsOfThePath()
+        {
+            Assert.AreEqual(1f, PieceMotion.CalculateVisibility(5f, 24f, 12f), Tolerance);
+            Assert.AreEqual(1f, PieceMotion.CalculateVisibility(12f, 24f, 12f), Tolerance);
+            Assert.AreEqual(0.5f, PieceMotion.CalculateVisibility(18f, 24f, 12f), Tolerance);
+            Assert.AreEqual(0f, PieceMotion.CalculateVisibility(30f, 24f, 12f), Tolerance);
+            Assert.AreEqual(1f, PieceMotion.CalculateVisibility(23f, 24f, 0f), Tolerance, "no fading");
+        }
+
+        [Test]
         public void StonesDoNotTurnWhileSliding()
         {
             var piece = Bent();
