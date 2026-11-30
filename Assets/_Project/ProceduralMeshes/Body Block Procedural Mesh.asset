@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7e0077ff11dd44f84248fdd06edee0, type: 3}
   m_Name: Body Block Procedural Mesh
   m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Relic.BodyBlockProceduralMesh
-  baseWidth: 0.82
+  baseWidth: 0.9
   bevel: 0.08

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Head Procedural Mesh
   m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Relic.HeadProceduralMesh
   length: 0.9
-  baseWidth: 0.82
+  baseWidth: 0.9
   baseLength: 0.3
   tipWidth: 0.25
   bevel: 0.08

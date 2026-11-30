@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f51fff387e4fce4c84e926079bc1838, type: 3}
-  m_Name: Sphere Procedural Mesh
+  m_Name: Sphere Joint Procedural Mesh
   m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Relic.SphereProceduralMesh
-  diameter: 1
+  diameter: 4.79
   subdivisions: 1
