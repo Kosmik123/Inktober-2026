@@ -687,10 +687,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1153773502}
     - target: {fileID: 5653645371431927026, guid: ca3b6b62a5ae41740864bb4de5fbc023, type: 3}
-      propertyPath: levelSet
-      value: 
-      objectReference: {fileID: 11400000, guid: 98c4ea95984455e478db28d988e2f3a5, type: 2}
-    - target: {fileID: 5653645371431927026, guid: ca3b6b62a5ae41740864bb4de5fbc023, type: 3}
       propertyPath: worldCamera
       value: 
       objectReference: {fileID: 330585545}
@@ -998,6 +994,14 @@ PrefabInstance:
       value: 4279900698
       objectReference: {fileID: 0}
     - target: {fileID: 2408202625608739047, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4401644788432864577, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4282438143
+      objectReference: {fileID: 0}
+    - target: {fileID: 4401644788432864577, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}

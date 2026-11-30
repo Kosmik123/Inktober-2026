@@ -1,6 +1,7 @@
 using System;
 using Inktober2026.Game;
 using Inktober2026.Puzzle;
+using NaughtyAttributes;
 using UnityEngine;
 
 namespace Inktober2026.Levels
@@ -79,6 +80,7 @@ namespace Inktober2026.Levels
         }
 
         [ContextMenu("Reset Progress")]
+        [Button]
         private void ResetProgress()
         {
             PlayerPrefs.DeleteKey(saveKey);
