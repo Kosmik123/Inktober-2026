@@ -14,56 +14,83 @@ namespace Inktober2026.Puzzle
     {
         /// <summary>
         /// Tries to fill the whole volume. After the given number of attempts it takes the one with the fewest holes
-        /// (cells with no piece). The same seed gives the same puzzle.
+        /// (cells with no piece), and among those the one that buries the guardians deepest. It stops earlier at a grid
+        /// without holes that reaches the burial goal, or has no guardians. The same seed gives the same puzzle.
         /// </summary>
         public static ArrowGrid Generate(PuzzleGenerationSettings settings, int seed)
         {
             using var steps = GenerateInSteps(settings, seed);
+            ArrowGrid best = null;
             while (steps.MoveNext())
-                if (steps.Current != null)
-                    return steps.Current;
+                best = steps.Current ?? best;
 
-            return null;
+            return best;
         }
 
         /// <summary>
-        /// The same work cut into short steps, so that it can be spread over many frames. Every step gives null,
-        /// except the last one, which gives the finished grid: the same one <see cref="Generate"/> returns for the seed.
+        /// The same work cut into short steps, so that it can be spread over many frames. A step that ends an attempt
+        /// gives the best grid so far, the other steps give null. The last grid given is the one
+        /// <see cref="Generate"/> returns for the seed.
         /// </summary>
         public static IEnumerator<ArrowGrid> GenerateInSteps(PuzzleGenerationSettings settings, int seed)
         {
             var random = new System.Random(seed);
+            bool hasGuardians = settings.hasGuardians && RelicGuardians.Fit(settings.size, settings.RelicCell);
             ArrowGrid best = null;
+            float bestBurial = 0f;
             for (int attempt = 0; attempt < settings.attempts; attempt++)
             {
-                var paths = BuildPaths(settings, random);
+                var guardians = hasGuardians ? RelicGuardians.CreatePaths(settings.RelicCell, random) : new List<List<Vector3Int>>();
+                var paths = BuildPaths(settings, guardians, random);
                 yield return null;
 
                 var result = new ArrowGrid(settings.size, settings.RelicCell);
-                var peel = PeelInSteps(paths, result, settings, random);
+                var guardianPieces = new List<ArrowPiece>();
+                var peel = PeelInSteps(paths, guardians.Count, result, guardianPieces, settings, random);
                 while (peel.MoveNext())
                     yield return null;
 
-                if (best == null || result.EmptyCellCount < best.EmptyCellCount)
+                float burial = hasGuardians ? RateBurial(result, guardianPieces, guardians.Count) : 0f;
+                if (best == null || result.EmptyCellCount < best.EmptyCellCount
+                    || (result.EmptyCellCount == best.EmptyCellCount && burial > bestBurial))
                 {
                     best = result;
+                    bestBurial = burial;
                 }
 
-                if (best.EmptyCellCount == 0)
+                yield return best;
+
+                if (best.EmptyCellCount == 0 && (hasGuardians == false || bestBurial >= settings.burialGoal))
                     break;
             }
-
-            yield return best;
         }
 
-        private static List<List<Vector3Int>> BuildPaths(PuzzleGenerationSettings settings, System.Random random)
+        /// <summary>The share of the other pieces that has to be removed before the guardian that is the easiest to reach.</summary>
+        private static float RateBurial(ArrowGrid grid, List<ArrowPiece> guardians, int wantedCount)
+        {
+            if (guardians.Count < wantedCount || grid.Pieces.Count < 2)
+                return 0f;
+
+            int fewest = int.MaxValue;
+            foreach (var guardian in guardians)
+                fewest = Mathf.Min(fewest, BurialDepth.CountRequiredRemovals(grid, guardian));
+
+            return fewest / (float)(grid.Pieces.Count - 1);
+        }
+
+        /// <summary>The given paths come first in the result, as they are; the rest of the volume is cut at random.</summary>
+        private static List<List<Vector3Int>> BuildPaths(PuzzleGenerationSettings settings, List<List<Vector3Int>> givenPaths, System.Random random)
         {
             var size = settings.size;
             var relic = settings.RelicCell;
             var assigned = new bool[size.x, size.y, size.z];
             assigned[relic.x, relic.y, relic.z] = true;
 
-            var paths = new List<List<Vector3Int>>();
+            var paths = new List<List<Vector3Int>>(givenPaths);
+            foreach (var path in givenPaths)
+                foreach (var cell in path)
+                    assigned[cell.x, cell.y, cell.z] = true;
+
             foreach (var start in ShuffledCells(size, random))
             {
                 if (assigned[start.x, start.y, start.z])
@@ -167,8 +194,11 @@ namespace Inktober2026.Puzzle
         /// <summary>
         /// Simulates the solution and fills the result with the pieces in the order they were taken out, one in a step.
         /// The paths that cannot be taken out any more (when nothing has a clear line) are left out, so their cells become holes.
+        /// The first paths are the guardians: they are taken only when nothing else can be, and with the end as the head
+        /// that makes the player remove more pieces first.
         /// </summary>
-        private static IEnumerator PeelInSteps(List<List<Vector3Int>> paths, ArrowGrid result, PuzzleGenerationSettings settings, System.Random random)
+        private static IEnumerator PeelInSteps(List<List<Vector3Int>> paths, int guardiansCount, ArrowGrid result,
+            List<ArrowPiece> guardianPieces, PuzzleGenerationSettings settings, System.Random random)
         {
             var relic = settings.RelicCell;
             var work = new ArrowGrid(settings.size, relic);
@@ -180,11 +210,15 @@ namespace Inktober2026.Puzzle
                 remaining.Add(piece);
             }
 
+            var waitingGuardians = remaining.GetRange(0, guardiansCount);
             while (remaining.Count > 0)
             {
                 var candidates = new List<(ArrowPiece source, List<ArrowPiece> options)>();
                 foreach (var source in remaining)
                 {
+                    if (waitingGuardians.Contains(source))
+                        continue;
+
                     var options = GetClearOrientations(work, source);
                     if (options.Count > 0)
                     {
@@ -192,16 +226,63 @@ namespace Inktober2026.Puzzle
                     }
                 }
 
+                bool isGuardianTurn = candidates.Count == 0;
+                if (isGuardianTurn)
+                {
+                    foreach (var source in waitingGuardians)
+                    {
+                        var options = GetClearOrientations(work, source);
+                        if (options.Count > 0)
+                        {
+                            candidates.Add((source, options));
+                        }
+                    }
+                }
+
                 if (candidates.Count == 0)
                     break;
 
                 var chosen = candidates[random.Next(candidates.Count)];
-                var oriented = chosen.options[random.Next(chosen.options.Count)];
+                var oriented = isGuardianTurn
+                    ? ChooseDeepest(result, chosen.options, random)
+                    : chosen.options[random.Next(chosen.options.Count)];
+                if (isGuardianTurn)
+                {
+                    waitingGuardians.Remove(chosen.source);
+                    guardianPieces.Add(oriented);
+                }
+
                 work.Remove(chosen.source);
                 remaining.Remove(chosen.source);
                 result.TryAdd(oriented);
                 yield return null;
             }
+        }
+
+        /// <summary>
+        /// The orientation that is buried deepest. Everything that can block it is in the result already,
+        /// because the line was clear at this moment of the simulated solution.
+        /// </summary>
+        private static ArrowPiece ChooseDeepest(ArrowGrid result, List<ArrowPiece> options, System.Random random)
+        {
+            var deepest = new List<ArrowPiece>();
+            int most = -1;
+            foreach (var option in options)
+            {
+                int depth = BurialDepth.CountRequiredRemovals(result, option, null);
+                if (depth > most)
+                {
+                    most = depth;
+                    deepest.Clear();
+                }
+
+                if (depth == most)
+                {
+                    deepest.Add(option);
+                }
+            }
+
+            return deepest[random.Next(deepest.Count)];
         }
 
         /// <summary>The orientations (which end is the head) whose line is clear. A one-cell path can point in any direction.</summary>

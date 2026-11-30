@@ -20,13 +20,16 @@ namespace Inktober2026.Puzzle
 
         public int Seed { get; }
 
-        /// <summary>The finished grid, or null while there is work left.</summary>
+        /// <summary>The best grid so far, or null before the first attempt ends.</summary>
         public ArrowGrid Result { get; private set; }
 
-        public bool IsDone => Result != null;
+        /// <summary>No more work is left: the result will not get better.</summary>
+        public bool IsDone => steps == null;
+
+        private bool HasFullResult => Result != null && Result.EmptyCellCount == 0;
 
         /// <summary>
-        /// Works until the given time passed or the grid is finished. At least one step is made;
+        /// Works until the given time passed or the job is done. At least one step is made;
         /// a step is not interrupted, so the call can take a little longer than asked.
         /// </summary>
         public void Advance(double milliseconds)
@@ -37,10 +40,14 @@ namespace Inktober2026.Puzzle
             while (IsDone == false && stopwatch.Elapsed.TotalMilliseconds < milliseconds);
         }
 
-        /// <summary>Does all the work that is left and returns the grid.</summary>
-        public ArrowGrid Complete()
+        /// <summary>
+        /// Works at once until there is a grid without holes, then goes on looking for a better one until the minimum time
+        /// passed since the call. Returns the best grid. Ends earlier when the job is done.
+        /// </summary>
+        public ArrowGrid Complete(double minimumMilliseconds = 0)
         {
-            while (IsDone == false)
+            var spent = Stopwatch.StartNew();
+            while (IsDone == false && (HasFullResult == false || spent.Elapsed.TotalMilliseconds < minimumMilliseconds))
                 MakeStep();
 
             return Result;
@@ -51,10 +58,11 @@ namespace Inktober2026.Puzzle
             if (IsDone)
                 return;
 
-            steps.MoveNext();
-            Result = steps.Current;
-            if (IsDone == false)
+            if (steps.MoveNext())
+            {
+                Result = steps.Current ?? Result;
                 return;
+            }
 
             steps.Dispose();
             steps = null;

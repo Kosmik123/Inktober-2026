@@ -49,7 +49,8 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Generator: cuts the volume (minus the relic) into random self-avoiding paths, then simulates the solution ("peels" pieces that have a clear ray) so every puzzle is solvable; holes only when filling fails after the attempts. The alternative the user suggested (place pieces from the last removed to the first, each with a clear ray) is valid; it was not chosen because pockets cut off from the edge could not be filled. Could be tried as a second mode.
 
 - Background generation (2026-11-30): WebGL has no C# threads, so `ArrowPuzzleGenerator.GenerateInSteps` is cut into short steps and `PuzzleBoard` spends `backgroundBudget` (4 ms) of every frame on `PreparedPuzzles`. While a round is played, `LevelProgression` asks for the next level, then a new puzzle of the current one. A prepared puzzle with the sides in another order is turned (`GridTurner`); an unfinished one is finished at once. The first level at start is still generated at once.
-- Next (agreed, after background generation): two U-shaped guardian pieces that cover the six sides of the relic, buried as deep as possible (the user chose burying over a cocoon).
+- Relic guardians (user's idea, 2026-11-30; burying chosen over a cocoon): two 5-cell U pieces (`RelicGuardians`) cover the six sides of the relic and never block each other. The generator takes them last in the simulated solution, with the end that is buried deepest, and keeps the full grid with the largest share of pieces that must go before the first guardian (`BurialDepth`), up to `burialGoal` 0.5 or all 40 attempts. A grid needed at once is searched for `immediateSearchTime` (200 ms), then until it has no holes.
+  Measured in the editor, 10 seeds, mean share / mean time at 40 attempts: 5x5x5 31% / 0.12 s, 7x7x7 40% / 0.5 s, 9x9x9 49% / 2.1 s (at 1 attempt: 7-18%, and some grids have holes).
 
 ## Measured: generation time (editor, 30 seeds)
 

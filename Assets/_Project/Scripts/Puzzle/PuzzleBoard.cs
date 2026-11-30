@@ -45,6 +45,19 @@ namespace Inktober2026.Puzzle
         [SerializeField]
         private int attempts = 40;
 
+        [Header("Relic guardians")]
+        [Tooltip("Wrap the relic in two U-shaped pieces that cover all its sides.")]
+        [SerializeField]
+        private bool hasRelicGuardians = true;
+
+        [Tooltip("The generator compares grids until the share of pieces that has to go before the first guardian reaches this.")]
+        [SerializeField, Range(0f, 1f)]
+        private float burialGoal = 0.5f;
+
+        [Tooltip("Milliseconds spent on looking for a better grid when one is needed at once (the first round of the game).")]
+        [SerializeField, Min(0f)]
+        private float immediateSearchTime = 200f;
+
         [Tooltip("Generate the same puzzle every round, with the seed below.")]
         [SerializeField]
         private bool useFixedSeed;
@@ -143,7 +156,8 @@ namespace Inktober2026.Puzzle
             if (prepared.TryTake(size, out var grid, out int usedSeed) == false)
             {
                 var job = CreateJob(size);
-                grid = job.Complete();
+                // A fixed seed has to give the same puzzle however fast the machine is, so it uses all the attempts.
+                grid = job.Complete(useFixedSeed ? double.MaxValue : immediateSearchTime);
                 usedSeed = job.Seed;
             }
 
@@ -156,7 +170,7 @@ namespace Inktober2026.Puzzle
         private PuzzleGenerationJob CreateJob(Vector3Int gridSize)
         {
             int newSeed = useFixedSeed ? fixedSeed : UnityEngine.Random.Range(0, int.MaxValue);
-            var settings = new PuzzleGenerationSettings(gridSize, minLength, maxLength, randomness, attempts);
+            var settings = new PuzzleGenerationSettings(gridSize, minLength, maxLength, randomness, attempts, hasRelicGuardians, burialGoal);
             return new PuzzleGenerationJob(settings, newSeed);
         }
 
