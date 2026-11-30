@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Inktober2026.Puzzle
 {
-    /// <summary>Collects flat-shaded triangles (every triangle has its own vertices and one normal) and turns them into a mesh.</summary>
+    /// <summary>Collects flat-shaded triangles (every triangle has its own vertices and one normal) and writes them into a mesh.</summary>
     public sealed class FlatMeshBuilder
     {
         private readonly List<Vector3> vertices = new List<Vector3>();
@@ -38,13 +38,6 @@ namespace Inktober2026.Puzzle
         {
             AddTriangle(a, b, c, outward);
             AddTriangle(a, c, d, outward);
-        }
-
-        public Mesh ToMesh(string name)
-        {
-            var mesh = new Mesh { name = name };
-            WriteTo(mesh);
-            return mesh;
         }
 
         /// <summary>Puts the collected triangles into an empty mesh.</summary>

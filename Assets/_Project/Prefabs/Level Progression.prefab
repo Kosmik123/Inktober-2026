@@ -46,6 +46,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Inktober2026.Relic::Inktober2026.Levels.LevelProgression
   gameFlow: {fileID: 0}
   board: {fileID: 0}
-  levelSet: {fileID: 0}
+  levelSet: {fileID: 11400000, guid: 98c4ea95984455e478db28d988e2f3a5, type: 2}
   worldCamera: {fileID: 0}
   saveKey: Relic.CompletedLevels

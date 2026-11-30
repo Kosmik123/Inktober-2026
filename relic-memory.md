@@ -12,6 +12,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - 2026-11-21: `relic/test-ui` (commit 4883e4e) pushed to `kosmik123/inktober-2026-relic:web` (first build on that page, 12.7 MiB). Stone blocks, animations, size fields, new game button, canvas 1000x1000.
 - 2026-11-21: `relic/orbit-mmb` (commit 0de0246) pushed to `kosmik123/inktober-2026-relic:web` (12.95 MiB). Middle mouse button orbits the camera too.
 - 2026-11-22: `relic/snake-motion` (commit 742fa59) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Camera framing to the grid size, selectable blocked-piece motion (HUD toggle), pieces fly 20 cells away.
+- 2026-11-30: `relic/levels` (commit 41b7e9c) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Nine levels with relics and saved progress, left-mouse orbit in WebGL, ball joints, procedural meshes, shifted body stones, stone sound assets.
 
 ## Design decisions
 
@@ -25,6 +26,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Camera framing fits the grid size only (no zoom input, by the user's decision).
 - Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
 - Body stones lie at a random point inside a ball of radius `PuzzleView.positionJitter` (0.05 cell) around their cell center; heads stay centered and every joint stays halfway between its two stones (user's idea, 2026-11-30). Only the visuals shift: the grid, picking and paths do not.
+- The relics glow with a pulsing emission (user's wish, 2026-11-30): `RelicEmissionPulse` on the base `Relic` prefab multiplies each material's own emission color through a `MaterialPropertyBlock`; no custom shader.
 - No Bloom, no hint highlighting for now.
 
 ## Levels (user's decisions, 2026-11-30)
@@ -45,6 +47,10 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 
 - `ArrowGrid` is plain C# (with events); `PuzzleBoard` wraps it and raises `OnGridCreated`, `OnPieceRemoved`, `OnRemovalBlocked`; `PuzzleView` builds stones and runs the animations; `GameFlow` keeps Ready, Playing, Won (a generic reusable GameFlow is a future idea).
 - Generator: cuts the volume (minus the relic) into random self-avoiding paths, then simulates the solution ("peels" pieces that have a clear ray) so every puzzle is solvable; holes only when filling fails after the attempts. The alternative the user suggested (place pieces from the last removed to the first, each with a clear ray) is valid; it was not chosen because pockets cut off from the edge could not be filled. Could be tried as a second mode.
+
+- Background generation (2026-11-30): WebGL has no C# threads, so `ArrowPuzzleGenerator.GenerateInSteps` is cut into short steps and `PuzzleBoard` spends `backgroundBudget` (4 ms) of every frame on `PreparedPuzzles`. While a round is played, `LevelProgression` asks for the next level, then a new puzzle of the current one. A prepared puzzle with the sides in another order is turned (`GridTurner`); an unfinished one is finished at once. The first level at start is still generated at once.
+- Relic guardians (user's idea, 2026-11-30; burying chosen over a cocoon): two 5-cell U pieces (`RelicGuardians`) cover the six sides of the relic and never block each other. The generator takes them last in the simulated solution, with the end that is buried deepest, and keeps the full grid with the largest share of pieces that must go before the first guardian (`BurialDepth`), up to `burialGoal` 0.5 or all 40 attempts. A grid needed at once is searched for `immediateSearchTime` (200 ms), then until it has no holes.
+  Measured in the editor, 10 seeds, mean share / mean time at 40 attempts: 5x5x5 31% / 0.12 s, 7x7x7 40% / 0.5 s, 9x9x9 49% / 2.1 s (at 1 attempt: 7-18%, and some grids have holes).
 
 ## Measured: generation time (editor, 30 seeds)
 
