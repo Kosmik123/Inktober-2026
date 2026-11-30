@@ -47,6 +47,67 @@ namespace Inktober2026.Tests.EditMode
             Assert.AreEqual(0f, areaSum.magnitude, Tolerance, "a closed surface has no leftover area");
         }
 
+        private static void AssertMappedForTextures(Mesh mesh)
+        {
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            var tangents = mesh.tangents;
+            var uvs = mesh.uv;
+            var triangles = mesh.triangles;
+            Assert.AreEqual(vertices.Length, uvs.Length);
+            Assert.AreEqual(vertices.Length, tangents.Length);
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                var firstUv = uvs[b] - uvs[a];
+                var secondUv = uvs[c] - uvs[a];
+                float area = firstUv.x * secondUv.y - firstUv.y * secondUv.x;
+
+                // Front faces go clockwise, and so they do on the texture when it is not mirrored.
+                Assert.Less(area, 0f, $"uv of triangle {i / 3}");
+
+                var firstEdge = vertices[b] - vertices[a];
+                var secondEdge = vertices[c] - vertices[a];
+                var alongU = ((firstEdge * secondUv.y - secondEdge * firstUv.y) / area).normalized;
+                var alongV = ((secondEdge * firstUv.x - firstEdge * secondUv.x) / area).normalized;
+                var tangent = (Vector3)tangents[a];
+                var bitangent = Vector3.Cross(normals[a], tangent) * tangents[a].w;
+
+                Assert.AreEqual(1f, tangent.magnitude, Tolerance, $"tangent of triangle {i / 3}");
+                Assert.AreEqual(0f, Vector3.Dot(tangent, normals[a]), Tolerance, $"tangent of triangle {i / 3}");
+                Assert.Greater(Vector3.Dot(tangent, alongU), 0.7f, $"tangent along U, triangle {i / 3}");
+                Assert.Greater(Vector3.Dot(bitangent, alongV), 0.7f, $"bitangent along V, triangle {i / 3}");
+            }
+        }
+
+        [Test]
+        public void TheBodyTheHeadAndTheBallCanBeTextured()
+        {
+            var ball = ScriptableObject.CreateInstance<SphereProceduralMesh>();
+            AssertMappedForTextures(body.SharedMesh);
+            AssertMappedForTextures(head.SharedMesh);
+            AssertMappedForTextures(ball.SharedMesh);
+            Object.DestroyImmediate(ball);
+        }
+
+        [Test]
+        public void AFaceOfACellWideBlockTakesTheWholeTexture()
+        {
+            body.BaseWidth = 1f;
+            body.Bevel = 0f;
+            var mesh = body.SharedMesh;
+            var vertices = mesh.vertices;
+            var uvs = mesh.uv;
+            var normals = mesh.normals;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Assert.AreEqual(0.5f, Mathf.Abs(uvs[i].x - 0.5f), Tolerance);
+                Assert.AreEqual(0.5f, Mathf.Abs(uvs[i].y - 0.5f), Tolerance);
+                if (normals[i] == Vector3.back)
+                    Assert.AreEqual(0f, Vector2.Distance(new Vector2(vertices[i].x + 0.5f, vertices[i].y + 0.5f), uvs[i]), Tolerance);
+            }
+        }
+
         [Test]
         public void BodyBlockIsAChamferedCube()
         {
