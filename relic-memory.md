@@ -25,6 +25,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Camera framing fits the grid size only (no zoom input, by the user's decision).
 - Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
 - Body stones lie at a random point inside a ball of radius `PuzzleView.positionJitter` (0.05 cell) around their cell center; heads stay centered and every joint stays halfway between its two stones (user's idea, 2026-11-30). Only the visuals shift: the grid, picking and paths do not.
+- The relics glow with a pulsing emission (user's wish, 2026-11-30): `RelicEmissionPulse` on the base `Relic` prefab multiplies each material's own emission color through a `MaterialPropertyBlock`; no custom shader.
 - No Bloom, no hint highlighting for now.
 
 ## Levels (user's decisions, 2026-11-30)
