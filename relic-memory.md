@@ -13,6 +13,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - 2026-11-21: `relic/orbit-mmb` (commit 0de0246) pushed to `kosmik123/inktober-2026-relic:web` (12.95 MiB). Middle mouse button orbits the camera too.
 - 2026-11-22: `relic/snake-motion` (commit 742fa59) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Camera framing to the grid size, selectable blocked-piece motion (HUD toggle), pieces fly 20 cells away.
 - 2026-11-30: `relic/levels` (commit 41b7e9c) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Nine levels with relics and saved progress, left-mouse orbit in WebGL, ball joints, procedural meshes, shifted body stones, stone sound assets.
+- 2026-11-30: `relic/guardians` (commit a875d0d) pushed to `kosmik123/inktober-2026-relic:web` (12.60 MiB patch), to test phone performance: pulsing relic emission, background puzzle generation, two U-shaped relic guardians, size fixes.
 
 ## Design decisions
 
@@ -28,6 +29,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - Body stones lie at a random point inside a ball of radius `PuzzleView.positionJitter` (0.05 cell) around their cell center; heads stay centered and every joint stays halfway between its two stones (user's idea, 2026-11-30). Only the visuals shift: the grid, picking and paths do not.
 - The relics glow with a pulsing emission (user's wish, 2026-11-30): `RelicEmissionPulse` on the base `Relic` prefab multiplies each material's own emission color through a `MaterialPropertyBlock`; no custom shader.
 - The procedural stone meshes have box-mapped UVs and tangents (`FlatMeshBuilder`): one mesh unit is one UV unit, the middle of a side is the middle of the texture. Every block shows the same part of the texture; a random `_BaseMap_ST` offset per stone was mentioned as an option, not done.
+- Removed pieces dissolve by dithering over the last `fadeDistance` (12) cells of their flight (user's wish, 2026-11-30). Only the dissolving stones switch to a material of `Shaders/DitherFadeLit.shader`, which copies the stone material (base map and color, normal map, metallic, smoothness, fog) and stays opaque; their shadows are switched off. If the stone material gets other features (emission, occlusion, a custom shader), the fade shader has to learn them too.
 - No Bloom, no hint highlighting for now.
 
 ## Levels (user's decisions, 2026-11-30)

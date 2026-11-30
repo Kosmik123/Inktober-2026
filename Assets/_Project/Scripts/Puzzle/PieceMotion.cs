@@ -31,6 +31,18 @@ namespace Inktober2026.Puzzle
 
         public bool IsFinished { get; private set; }
 
+        /// <summary>How far the parts moved from their places along the path, in cells.</summary>
+        public float Offset { get; private set; }
+
+        /// <summary>
+        /// How visible a part is at an index of a path that ends at <paramref name="endIndex"/>: whole until
+        /// <paramref name="fadeLength"/> cells before the end, then less and less, down to nothing at the end.
+        /// </summary>
+        public static float CalculateVisibility(float index, float endIndex, float fadeLength)
+        {
+            return fadeLength <= 0f ? 1f : Mathf.Clamp01((endIndex - index) / fadeLength);
+        }
+
         /// <param name="cellsPerSecond">How fast the stones travel along the path.</param>
         /// <param name="joints">Optional; joint number i rides halfway between the stones i and i + 1.</param>
         public static PieceMotion CreateSlide(PiecePath path, Transform[] stones, float cellsPerSecond, Transform[] joints = null)
@@ -67,6 +79,7 @@ namespace Inktober2026.Puzzle
 
         private void Apply(float offset)
         {
+            Offset = offset;
             for (int i = 0; i < stones.Length; i++)
                 Place(stones[i], i + offset);
 
