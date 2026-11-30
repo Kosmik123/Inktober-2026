@@ -64,7 +64,7 @@ Put here only what holds for all the games.
 ## Code design
 
 - **Game flow references.** The options, in order of preference:
-  - **A (default):** the `GameManager` references the other objects and tells them what to do. They do not know the `GameManager` and report to it with events.
+  - **A (default):** the `GameManager` references the other objects and tells them what to do. They do not know the `GameManager` and report to it with events. **UI is the exception:** the presentation layer may depend on the `GameManager`, also in option A.
   - **C (only when there is a real need):** split into `GameState` and `GameController`. Only the controller changes the state and manages the objects; the others may only read the state (through a read-only interface) and react to its events. Signs of the need: many objects read the same data, an object would need a manager reference just to check something, or the game rules are complex enough to be tested without a scene.
   - **B (avoid):** the other objects reference the `GameManager` / `GameFlow`. Use it only when there is a clear reason for it.
 - In games with short play sessions (hypercasual and smaller casual ones) **a restart does not reload the scene**. The same scene stays loaded, and the objects have a mechanism to return to their starting values (state, transforms, physics velocities, spawned objects, UI).
