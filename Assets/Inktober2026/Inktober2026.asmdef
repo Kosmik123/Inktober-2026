@@ -1,12 +1,10 @@
 {
-    "name": "Inktober2026.Relic",
-    "rootNamespace": "Inktober2026.Relic",
+    "name": "Inktober2026",
+    "rootNamespace": "Inktober2026",
     "references": [
         "Unity.InputSystem",
         "Unity.TextMeshPro",
-        "UnityEngine.UI",
-        "Bipolar.ProceduralMeshes",
-        "NaughtyAttributes.Core"
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

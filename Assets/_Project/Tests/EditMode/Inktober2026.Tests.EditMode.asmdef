@@ -4,8 +4,8 @@
     "references": [
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
         "GUID:0acc523941302664db1f4e527237feb3",
-        "GUID:7ca330c4f1afe414d9d7999508828387",
-        "Bipolar.ProceduralMeshes"
+        "GUID:c57c5db354be2824da25d83c7dc615f3",
+        "GUID:a4ddd416cd149a94898b6ac0f9d9d7e0"
     ],
     "includePlatforms": [
         "Editor"
