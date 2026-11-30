@@ -81,7 +81,7 @@ namespace Inktober2026.Levels
 
         [ContextMenu("Reset Progress")]
         [Button]
-        private void ResetProgress()
+        public void ResetProgress()
         {
             PlayerPrefs.DeleteKey(saveKey);
             progress = null;

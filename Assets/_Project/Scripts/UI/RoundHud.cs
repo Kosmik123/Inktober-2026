@@ -27,6 +27,8 @@ namespace Inktober2026.UI
 
         [SerializeField]
         private Button restartButton;
+        [SerializeField]
+        private Button resetProgressButton;
 
         [Header("Level")]
         [SerializeField]
@@ -71,6 +73,7 @@ namespace Inktober2026.UI
             progression.OnLevelChanged += Progression_OnLevelChanged;
             restartButton.onClick.AddListener(RestartButton_OnClick);
             nextLevelButton.onClick.AddListener(progression.StartNextLevel);
+            resetProgressButton.onClick.AddListener(progression.ResetProgress);
             ShowWonPanel(gameFlow.State == GameState.Won);
             ShowLevel();
             ShowSize(board.Size);
@@ -142,6 +145,7 @@ namespace Inktober2026.UI
             gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
             progression.OnLevelChanged -= Progression_OnLevelChanged;
             restartButton.onClick.RemoveListener(RestartButton_OnClick);
+            resetProgressButton.onClick.RemoveListener(progression.ResetProgress);
             nextLevelButton.onClick.RemoveListener(progression.StartNextLevel);
         }
     }
