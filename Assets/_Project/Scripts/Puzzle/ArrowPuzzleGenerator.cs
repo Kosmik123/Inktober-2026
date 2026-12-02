@@ -309,7 +309,7 @@ namespace Inktober2026.Puzzle
         private static void AddIfClear(ArrowGrid work, ArrowPiece source, IReadOnlyList<Vector3Int> cells, Vector3Int direction, List<ArrowPiece> options)
         {
             var piece = new ArrowPiece(cells, direction);
-            if (work.IsRayClear(piece.Head + direction, direction, source))
+            if (piece.PointsAtItself == false && work.IsRayClear(piece.Head + direction, direction, source))
                 options.Add(piece);
         }
 

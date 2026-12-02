@@ -18,6 +18,26 @@ namespace Inktober2026.Puzzle
 
         public Vector3Int Direction { get; }
 
+        /// <summary>
+        /// The line of the head runs through one of the piece's own cells. The player reads that as a piece that blocks itself,
+        /// so the generator does not create such pieces.
+        /// </summary>
+        public bool PointsAtItself
+        {
+            get
+            {
+                for (int i = 0; i < cells.Length - 1; i++)
+                {
+                    var offset = cells[i] - Head;
+                    bool isOnLine = Vector3.Cross(offset, Direction) == Vector3.zero;
+                    if (isOnLine && Vector3.Dot(offset, Direction) > 0f)
+                        return true;
+                }
+
+                return false;
+            }
+        }
+
         public ArrowPiece(IEnumerable<Vector3Int> cells, Vector3Int direction)
         {
             this.cells = new List<Vector3Int>(cells).ToArray();

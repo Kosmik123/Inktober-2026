@@ -43,6 +43,24 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void NoPieceBlocksItself()
+        {
+            var settings = PuzzleGenerationSettings.Default;
+            for (int seed = 0; seed < SeedCount; seed++)
+                foreach (var piece in ArrowPuzzleGenerator.Generate(settings, seed).Pieces)
+                    Assert.IsFalse(piece.PointsAtItself, $"seed {seed}, head {piece.Head}, direction {piece.Direction}");
+        }
+
+        [Test]
+        public void NoPieceBlocksItselfWithGuardiansInALargeGrid()
+        {
+            var settings = new PuzzleGenerationSettings(new Vector3Int(7, 7, 7), 3, 7, 0.3f, 40, true, 0.5f);
+            for (int seed = 0; seed < 10; seed++)
+                foreach (var piece in ArrowPuzzleGenerator.Generate(settings, seed).Pieces)
+                    Assert.IsFalse(piece.PointsAtItself, $"seed {seed}, head {piece.Head}, direction {piece.Direction}");
+        }
+
+        [Test]
         public void SameSeedGivesTheSamePuzzle()
         {
             var settings = PuzzleGenerationSettings.Default;

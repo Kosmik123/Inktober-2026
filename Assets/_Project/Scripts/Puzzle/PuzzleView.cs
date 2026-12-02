@@ -323,6 +323,7 @@ namespace Inktober2026.Puzzle
 
             var partRenderer = visual.AddComponent<MeshRenderer>();
             partRenderer.sharedMaterial = stoneMaterial;
+            partRenderer.shadowCastingMode = ShadowCastingMode.Off;
             return partRenderer;
         }
 
@@ -411,7 +412,6 @@ namespace Inktober2026.Puzzle
                 {
                     // Only the dissolving stones pay for the dropped pixels; the grid keeps its own material.
                     partRenderer.sharedMaterial = FadeMaterial;
-                    partRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 }
 
                 partRenderer.GetPropertyBlock(propertyBlock);

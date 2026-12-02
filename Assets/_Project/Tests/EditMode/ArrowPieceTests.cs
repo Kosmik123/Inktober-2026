@@ -17,6 +17,25 @@ namespace Inktober2026.Tests.EditMode
         }
 
         [Test]
+        public void PointsAtItselfOnlyWhenTheLineRunsThroughItsOwnCell()
+        {
+            var hooked = new ArrowPiece(new[] { new Vector3Int(1, 0, 2), new Vector3Int(0, 0, 2), new Vector3Int(0, 0, 1), new Vector3Int(0, 0, 0), new Vector3Int(1, 0, 0) }, Vector3Int.right);
+            Assert.IsFalse(hooked.PointsAtItself);
+
+            var curl = new ArrowPiece(new[] { new Vector3Int(2, 0, 0), new Vector3Int(2, 0, 1), new Vector3Int(1, 0, 1), new Vector3Int(1, 0, 0), new Vector3Int(1, 0, -1) }, new Vector3Int(0, 0, -1));
+            Assert.IsFalse(curl.PointsAtItself);
+
+            var turnsBack = new ArrowPiece(new[] { new Vector3Int(0, 0, 2), new Vector3Int(0, 0, 1), new Vector3Int(0, 0, 0), new Vector3Int(1, 0, 0), new Vector3Int(1, 0, 1) }, new Vector3Int(0, 0, 1));
+            Assert.IsFalse(turnsBack.PointsAtItself);
+
+            var bentAway = new ArrowPiece(new[] { new Vector3Int(2, 0, 0), new Vector3Int(2, 0, 1), new Vector3Int(1, 0, 1), new Vector3Int(0, 0, 1), new Vector3Int(0, 0, 0) }, new Vector3Int(0, 0, -1));
+            Assert.IsFalse(bentAway.PointsAtItself);
+
+            var hits = new ArrowPiece(new[] { new Vector3Int(0, 0, 3), new Vector3Int(1, 0, 3), new Vector3Int(1, 0, 2), new Vector3Int(1, 0, 1), new Vector3Int(0, 0, 1), new Vector3Int(0, 0, 2) }, new Vector3Int(0, 0, 1));
+            Assert.IsTrue(hits.PointsAtItself);
+        }
+
+        [Test]
         public void ThrowsWhenCellsAreNotNeighbors()
         {
             Assert.Throws<ArgumentException>(() =>
