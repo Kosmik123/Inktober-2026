@@ -14,6 +14,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - 2026-11-22: `relic/snake-motion` (commit 742fa59) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Camera framing to the grid size, selectable blocked-piece motion (HUD toggle), pieces fly 20 cells away.
 - 2026-11-30: `relic/levels` (commit 41b7e9c) pushed to `kosmik123/inktober-2026-relic:web` (12.64 MiB patch). Nine levels with relics and saved progress, left-mouse orbit in WebGL, ball joints, procedural meshes, shifted body stones, stone sound assets.
 - 2026-11-30: `relic/guardians` (commit a875d0d) pushed to `kosmik123/inktober-2026-relic:web` (12.60 MiB patch), to test phone performance: pulsing relic emission, background puzzle generation, two U-shaped relic guardians, size fixes.
+- 2026-12-02: `relic/lighting` (commit dba0c1b) pushed to `kosmik123/inktober-2026-relic:web` (13.35 MiB patch): fill light from below, no snake shadows, snakes never point at themselves.
 
 ## Design decisions
 
