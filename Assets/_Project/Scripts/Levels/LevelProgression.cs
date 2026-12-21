@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Inktober2026.Game;
 using Inktober2026.Puzzle;
 using NaughtyAttributes;
@@ -46,6 +47,18 @@ namespace Inktober2026.Levels
 
         public Level CurrentLevel => levelSet.Levels[Progress.CurrentIndex];
 
+        public IReadOnlyList<Level> Levels => levelSet.Levels;
+
+        public bool IsLevelUnlocked(int index)
+        {
+            return Progress.IsUnlocked(index);
+        }
+
+        public bool IsLevelCompleted(int index)
+        {
+            return Progress.IsCompleted(index);
+        }
+
         private void Reset()
         {
             gameFlow = FindAnyObjectByType<GameFlow>();
@@ -72,6 +85,17 @@ namespace Inktober2026.Levels
         public void StartNextLevel()
         {
             if (Progress.TryAdvance() == false)
+                return;
+
+            ApplyCurrentLevel();
+            OnLevelChanged?.Invoke(CurrentLevel);
+            gameFlow.Restart();
+        }
+
+        /// <summary>Starts any unlocked level by index, with a new puzzle.</summary>
+        public void SelectLevel(int index)
+        {
+            if (Progress.TrySelect(index) == false)
                 return;
 
             ApplyCurrentLevel();

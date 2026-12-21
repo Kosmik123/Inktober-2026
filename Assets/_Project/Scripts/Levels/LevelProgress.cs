@@ -23,6 +23,16 @@ namespace Inktober2026.Levels
 
         public bool HasNext => CurrentIndex < LevelsCount - 1;
 
+        public bool IsUnlocked(int index)
+        {
+            return index >= 0 && index <= CompletedCount && index < LevelsCount;
+        }
+
+        public bool IsCompleted(int index)
+        {
+            return index >= 0 && index < CompletedCount;
+        }
+
         public void CompleteCurrent()
         {
             CompletedCount = Math.Max(CompletedCount, CurrentIndex + 1);
@@ -35,6 +45,16 @@ namespace Inktober2026.Levels
                 return false;
 
             CurrentIndex++;
+            return true;
+        }
+
+        /// <summary>Switches to any unlocked level by index.</summary>
+        public bool TrySelect(int index)
+        {
+            if (IsUnlocked(index) == false)
+                return false;
+
+            CurrentIndex = index;
             return true;
         }
     }

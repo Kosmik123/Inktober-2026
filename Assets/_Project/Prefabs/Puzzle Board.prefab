@@ -46,10 +46,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Inktober2026::Inktober2026.Puzzle.PuzzleBoard
   gameFlow: {fileID: 0}
   size: {x: 5, y: 5, z: 5}
+  maxAxisSize: 12
   minLength: 3
   maxLength: 7
   randomness: 0.3
   attempts: 40
+  hasRelicGuardians: 1
+  burialGoal: 0.5
+  immediateSearchTime: 200
   useFixedSeed: 0
   fixedSeed: 0
+  backgroundBudget: 1
   seed: 0
