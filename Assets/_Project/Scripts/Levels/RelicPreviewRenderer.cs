@@ -54,6 +54,7 @@ namespace Inktober2026.Levels
             previewCamera.Render();
             previewCamera.targetTexture = null;
 
+            instance.SetActive(false);
             Destroy(instance);
             snapshots[relicPrefab] = texture;
             return texture;
@@ -87,6 +88,7 @@ namespace Inktober2026.Levels
 
             if (liveInstance)
             {
+                liveInstance.SetActive(false);
                 Destroy(liveInstance);
                 liveInstance = null;
             }
