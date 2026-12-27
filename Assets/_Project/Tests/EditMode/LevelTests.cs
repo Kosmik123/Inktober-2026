@@ -47,5 +47,27 @@ namespace Inktober2026.Tests.EditMode
             Assert.IsFalse(progress.TryAdvance(), "there is no level after the last one");
             Assert.AreEqual(2, progress.CompletedCount);
         }
+
+        [Test]
+        public void OnlyUnlockedLevelsCanBeSelected()
+        {
+            var progress = new LevelProgress(4, 1);
+
+            Assert.IsTrue(progress.IsCompleted(0));
+            Assert.IsFalse(progress.IsCompleted(1));
+            Assert.IsTrue(progress.IsUnlocked(0));
+            Assert.IsTrue(progress.IsUnlocked(1));
+            Assert.IsFalse(progress.IsUnlocked(2));
+
+            Assert.IsFalse(progress.TrySelect(-1));
+            Assert.IsFalse(progress.TrySelect(2));
+            Assert.AreEqual(1, progress.CurrentIndex);
+
+            Assert.IsTrue(progress.TrySelect(0));
+            Assert.AreEqual(0, progress.CurrentIndex);
+
+            Assert.IsTrue(progress.TrySelect(1));
+            Assert.AreEqual(1, progress.CurrentIndex);
+        }
     }
 }

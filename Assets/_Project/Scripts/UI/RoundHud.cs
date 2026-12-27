@@ -32,6 +32,12 @@ namespace Inktober2026.UI
         [SerializeField]
         private Button resetProgressButton;
 
+        [SerializeField]
+        private Button levelSelectButton;
+
+        [SerializeField]
+        private LevelSelectPanel levelSelectPanel;
+
         [Header("Level")]
         [SerializeField]
         private TMP_Text levelLabel;
@@ -61,9 +67,9 @@ namespace Inktober2026.UI
         [SerializeField]
         private GameObject wonPanel;
 
-        [Tooltip("Shown in the won panel when there is a next level.")]
+        [Tooltip("Shown in the won panel to open level selection.")]
         [SerializeField]
-        private Button nextLevelButton;
+        private Button wonLevelSelectButton;
 
         private void Reset()
         {
@@ -71,6 +77,7 @@ namespace Inktober2026.UI
             board = FindAnyObjectByType<PuzzleBoard>();
             progression = FindAnyObjectByType<LevelProgression>();
             victoryCamera = FindAnyObjectByType<VictoryCamera>();
+            levelSelectPanel = FindAnyObjectByType<LevelSelectPanel>();
         }
 
         private void OnEnable()
@@ -78,8 +85,14 @@ namespace Inktober2026.UI
             gameFlow.OnStateChanged += GameFlow_OnStateChanged;
             progression.OnLevelChanged += Progression_OnLevelChanged;
             restartButton.onClick.AddListener(RestartButton_OnClick);
-            nextLevelButton.onClick.AddListener(progression.StartNextLevel);
             resetProgressButton.onClick.AddListener(progression.ResetProgress);
+
+            if (levelSelectButton && levelSelectPanel)
+                levelSelectButton.onClick.AddListener(levelSelectPanel.Open);
+
+            if (wonLevelSelectButton && levelSelectPanel)
+                wonLevelSelectButton.onClick.AddListener(levelSelectPanel.Open);
+
             victoryCamera.OnFinished += VictoryCamera_OnFinished;
             ShowWonPanel(false);
             ShowLevel();
@@ -94,7 +107,6 @@ namespace Inktober2026.UI
         private void ShowWonPanel(bool isShown)
         {
             wonPanel.SetActive(isShown);
-            nextLevelButton.gameObject.SetActive(progression.HasNextLevel);
         }
 
         private void ShowSize(Vector3Int size)
@@ -160,7 +172,13 @@ namespace Inktober2026.UI
             progression.OnLevelChanged -= Progression_OnLevelChanged;
             restartButton.onClick.RemoveListener(RestartButton_OnClick);
             resetProgressButton.onClick.RemoveListener(progression.ResetProgress);
-            nextLevelButton.onClick.RemoveListener(progression.StartNextLevel);
+
+            if (levelSelectButton && levelSelectPanel)
+                levelSelectButton.onClick.RemoveListener(levelSelectPanel.Open);
+
+            if (wonLevelSelectButton && levelSelectPanel)
+                wonLevelSelectButton.onClick.RemoveListener(levelSelectPanel.Open);
+
             victoryCamera.OnFinished -= VictoryCamera_OnFinished;
         }
     }
