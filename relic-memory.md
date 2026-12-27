@@ -43,7 +43,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - The screen aspect turns the grid when a round starts: landscape gets the two longest sides as X and Z, portrait the longest as Y (`GridOrientation`).
 - Every round is a new random puzzle. Solving a level unlocks the next; the number of solved levels is in `PlayerPrefs` (`Relic.CompletedLevels`, reset with the context menu of `LevelProgression`).
 - Data: `Level` assets and `Level Set` in `Assets/_Project/Levels`. Scene: `Level Progression` and `Relic View` (shows the relic of the current level at the origin).
-- Level selection (`LevelSelectPanel`) opens at startup (`openOnStart = true`, cannot be closed until a level is clicked; `GameFlow.startRoundOnStart = false`) and shows a 3x3 grid of levels with relic previews (`RelicPreviewRenderer`). The first round starts when the player clicks a level; `LevelProgression` pre-generates the current level in the background while waiting. The relic showcase (gallery) comes later.
+- Level selection (`LevelSelectPanel`) opens at startup (`openOnStart = true`, cannot be closed until a level is clicked; `GameFlow.startRoundOnStart = false`) and shows a 3x3 grid of levels: a relic thumbnail (spinning on hover) when completed, a `?` mark when unlocked but unsolved, and a lock icon when locked. The first round starts when the player clicks a level; `LevelProgression` pre-generates the current level in the background while waiting. The relic showcase (gallery) comes later.
 - The size fields stay in the HUD as a hidden testing tool (`Size Fields` object switched off).
 - Generation speed is not a concern (user's decision).
 
@@ -68,7 +68,7 @@ The user sees much shorter times than the table above (2026-11-30): 9x9x9 a frac
 
 ## HUD
 
-The level number and a New game button at the top (a new puzzle of the same level), an FPS counter in the bottom left corner, a "Relic found!" panel with a Next level button on win. When the hidden size fields are switched on, New game reads them. The dev `Reset Button` is hidden in the HUD prefab.
+The level number (hidden until a level is loaded) and a Levels button at the top, an FPS counter in the bottom left corner, a "Relic found!" panel on win. The `Restart Button` (New game), `Reset Button`, and `Size Fields` are hidden in the HUD prefab.
 
 ## Open items
 

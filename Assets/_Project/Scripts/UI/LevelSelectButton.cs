@@ -7,7 +7,7 @@ namespace Inktober2026.UI
 {
     /// <summary>
     /// One tile in the level select grid: shows a relic thumbnail (and live preview on hover) when completed,
-    /// stays empty when unlocked but unsolved, and shows a lock icon when locked.
+    /// a question mark when unlocked but unsolved, and a lock icon when locked.
     /// </summary>
     [RequireComponent(typeof(Button))]
     public class LevelSelectButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -21,6 +21,9 @@ namespace Inktober2026.UI
 
         [SerializeField]
         private Image lockImage;
+
+        [SerializeField]
+        private GameObject unsolvedIndicator;
 
         private Button button;
         private int levelIndex;
@@ -56,6 +59,9 @@ namespace Inktober2026.UI
 
             if (lockImage)
                 lockImage.gameObject.SetActive(isUnlocked == false);
+
+            if (unsolvedIndicator)
+                unsolvedIndicator.SetActive(isUnlocked && isCompleted == false);
         }
 
         public void SetRelicTexture(Texture texture)

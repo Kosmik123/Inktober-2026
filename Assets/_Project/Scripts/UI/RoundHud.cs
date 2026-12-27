@@ -95,7 +95,10 @@ namespace Inktober2026.UI
 
             victoryCamera.OnFinished += VictoryCamera_OnFinished;
             ShowWonPanel(false);
-            ShowLevel();
+            bool hasRound = board.Grid != null;
+            levelLabel.gameObject.SetActive(hasRound);
+            if (hasRound)
+                ShowLevel();
             ShowSize(board.Size);
         }
 
@@ -142,7 +145,11 @@ namespace Inktober2026.UI
                 ShowWonPanel(false);
 
             if (state == GameState.Ready)
+            {
+                levelLabel.gameObject.SetActive(true);
+                ShowLevel();
                 ShowSize(board.Size);
+            }
         }
 
         private void VictoryCamera_OnFinished()
