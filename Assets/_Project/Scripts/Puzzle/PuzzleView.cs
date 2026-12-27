@@ -92,15 +92,11 @@ namespace Inktober2026.Puzzle
         [SerializeField]
         private Shader fadeShader;
 
-        [Tooltip("What a blocked piece does: moves up to what blocks it, or only nudges.")]
-        [SerializeField]
-        private BumpMode bumpMode = BumpMode.ToObstacle;
-
-        [Tooltip("How far a blocked piece moves in the Nudge mode, in cells. In the ToObstacle mode it is also used by a piece that touches what blocks it.")]
+        [Tooltip("How far a blocked piece moves when it already touches what blocks it, in cells.")]
         [SerializeField]
         private float nudgeDistance = 0.1f;
 
-        [Tooltip("How many cells a blocked piece travels in a second in the ToObstacle mode.")]
+        [Tooltip("How many cells a blocked piece travels in a second.")]
         [SerializeField]
         private float bumpSpeed = 8f;
 
@@ -175,12 +171,6 @@ namespace Inktober2026.Puzzle
 
                 return defaultJointMesh;
             }
-        }
-
-        public BumpMode BumpMode
-        {
-            get => bumpMode;
-            set => bumpMode = value;
         }
 
         public GameObject GetPieceObject(ArrowPiece piece)
@@ -275,8 +265,7 @@ namespace Inktober2026.Puzzle
         }
 
         /// <summary>
-        /// Pushes the piece toward what blocks it and back: up to the obstacle in the <see cref="BumpMode.ToObstacle"/> mode,
-        /// and by <see cref="nudgeDistance"/> in the <see cref="BumpMode.Nudge"/> mode.
+        /// Pushes the piece toward what blocks it and back: up to the obstacle, or by <see cref="nudgeDistance"/> when already touching it.
         /// </summary>
         public void Bump(ArrowPiece piece)
         {
@@ -288,7 +277,7 @@ namespace Inktober2026.Puzzle
 
             var path = new PiecePath(piece, grid.Size);
             int freeCells = CountFreeCellsAhead(piece);
-            float distance = bumpMode == BumpMode.ToObstacle && freeCells > 0 ? freeCells : nudgeDistance;
+            float distance = freeCells > 0 ? freeCells : nudgeDistance;
             float duration = Mathf.Max(bumpDuration, 2f * distance / bumpSpeed);
             int stonesCount = piece.Cells.Count;
             bumps[piece] = PieceMotion.CreateBump(path, GetParts(pieceObject, 0, stonesCount), distance, duration, GetJoints(pieceObject, stonesCount));

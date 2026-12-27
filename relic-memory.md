@@ -24,7 +24,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - The pieces are rigid stone blocks (chamfered cubes, a pyramid-shaped head), grey with washed-out tints (terracotta, turquoise, ochre, patina), not organic bending meshes. The relic is the only saturated gold. The user polishes the look themselves.
 - Removal animation: the stones slide along the path of the piece and straight out of the grid, one behind another, without turning. A blocked piece bumps toward what blocks it and back. The logic removes the piece at once; the animation is only the view.
 - Removed pieces keep flying straight out for `flyAwayDistance` (20) cells past the grid edge before they disappear (user's wish: they fly far away).
-- A blocked piece has two selectable looks (`BumpMode`, switch with the "Blocked: ..." test button under New game, or on `PuzzleView`): `ToObstacle` moves through all free cells up to what blocks it and back (a touching piece nudges 0.1), `Nudge` always moves only 0.1 cell and back. The user compares them and decides; the default is ToObstacle. Delete the loser and the button after the decision.
+- A blocked piece moves through all free cells up to what blocks it and back (a touching piece nudges `nudgeDistance`, 0.1). The `BumpMode` enum, the `Nudge` mode, and the test button were removed (user's decision, 2026-12-27).
 - Camera framing fits the grid size only (no zoom input, by the user's decision).
 - Joints (user's choice, 2026-11-28): a faceted ball halfway between neighboring stones of a piece, in the piece tint, so the pieces read as snakes. It rides the path at index `i + 0.5`. `PuzzleView.jointSize` (0 hides the joints) and `jointMesh` (`SphereProceduralMesh`, 1 cell across) are the settings; the look is not approved yet.
 - Body stones lie at a random point inside a ball of radius `PuzzleView.positionJitter` (0.05 cell) around their cell center; heads stay centered and every joint stays halfway between its two stones (user's idea, 2026-11-30). Only the visuals shift: the grid, picking and paths do not.
@@ -32,7 +32,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - The procedural stone meshes have box-mapped UVs and tangents (`FlatMeshBuilder`): one mesh unit is one UV unit, the middle of a side is the middle of the texture. Every block shows the same part of the texture; a random `_BaseMap_ST` offset per stone was mentioned as an option, not done.
 - Removed pieces dissolve by dithering over the last `fadeDistance` (12) cells of their flight (user's wish, 2026-11-30). Only the dissolving stones switch to a material of `Shaders/DitherFadeLit.shader`, which copies the stone material (base map and color, normal map, metallic, smoothness, fog) and stays opaque. If the stone material gets other features (emission, occlusion, a custom shader), the fade shader has to learn them too.
 - Winning (user's design, 2026-11-30): the player has to tap the relic once no piece is left in the grid; earlier the relic only shakes (`RelicRotation`, Y angle curve). A won round: `VictoryCamera` switches off `PuzzleInput` and the camera fit, moves FOV and local Z (minus the distance to the relic) from their current values to end values along two curves, while the relic spins; the won panel appears when the camera arrives.
-- Snakes cast shadows (on the walls and the floor) but receive none, no shadow map on the stones (user, 2026-12-02, reversing the first version). `Arrow Lit` has Receive Shadows off. The dissolving stones switch their casting off, because the fade shader has no shadow pass. A second directional light, `Fill Light` (no shadows, warm torch orange, intensity 0.7), shines from the opposite side of the main light, from below, like a torch fire in temple ruins.
+- Snakes cast shadows (on the walls and the floor) but receive none, no shadow map on the stones (user, 2026-12-02, reversing the first version). `Arrow Lit` has Receive Shadows off. The dissolving stones switch their casting off, because the fade shader has no shadow pass. A second directional light, `Fill Light` (no shadows, white color with color temperature 1500 K, intensity 0.7), shines from the opposite side of the main light, from below, like a torch fire in temple ruins.
 - A snake never points at itself (user, 2026-12-02): players read a head whose line runs through its own body as a deadlock. `ArrowPiece.PointsAtItself`; the generator skips such orientations. The rule of the grid is unchanged (own cells never block), the generator just never makes such pieces.
 - No Bloom, no hint highlighting for now.
 
@@ -67,7 +67,7 @@ The user sees much shorter times than the table above (2026-11-30): 9x9x9 a frac
 
 ## HUD
 
-The level number and a New game button at the top (a new puzzle of the same level), an FPS counter in the bottom left corner, a "Relic found!" panel with a Next level button on win. When the hidden size fields are switched on, New game reads them.
+The level number and a New game button at the top (a new puzzle of the same level), an FPS counter in the bottom left corner, a "Relic found!" panel with a Next level button on win. When the hidden size fields are switched on, New game reads them. The dev `Reset Button` is hidden in the HUD prefab.
 
 ## Open items
 
