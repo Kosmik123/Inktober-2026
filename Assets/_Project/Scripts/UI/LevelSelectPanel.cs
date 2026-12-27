@@ -32,7 +32,12 @@ namespace Inktober2026.UI
         [SerializeField]
         private Button backdropButton;
 
+        [Tooltip("Open the level select screen on Start and require choosing a level before closing it.")]
+        [SerializeField]
+        private bool openOnStart = true;
+
         private readonly List<LevelSelectButton> buttons = new List<LevelSelectButton>();
+        private bool canClose = true;
 
         private void Reset()
         {
@@ -43,20 +48,33 @@ namespace Inktober2026.UI
         private void OnEnable()
         {
             if (closeButton)
-                closeButton.onClick.AddListener(Close);
+                closeButton.onClick.AddListener(RequestClose);
 
             if (backdropButton)
-                backdropButton.onClick.AddListener(Close);
+                backdropButton.onClick.AddListener(RequestClose);
 
             if (panelRoot)
                 panelRoot.SetActive(false);
         }
 
+        private void Start()
+        {
+            if (openOnStart)
+                Open(allowClose: false);
+        }
+
         public void Open()
+        {
+            Open(allowClose: true);
+        }
+
+        public void Open(bool allowClose)
         {
             if (panelRoot == null)
                 return;
 
+            canClose = allowClose;
+            UpdateCloseControls();
             panelRoot.SetActive(true);
             Refresh();
         }
@@ -68,6 +86,23 @@ namespace Inktober2026.UI
 
             if (panelRoot)
                 panelRoot.SetActive(false);
+        }
+
+        private void RequestClose()
+        {
+            if (canClose == false)
+                return;
+
+            Close();
+        }
+
+        private void UpdateCloseControls()
+        {
+            if (closeButton)
+                closeButton.gameObject.SetActive(canClose);
+
+            if (backdropButton)
+                backdropButton.interactable = canClose;
         }
 
         private void Refresh()
@@ -131,10 +166,10 @@ namespace Inktober2026.UI
         private void OnDisable()
         {
             if (closeButton)
-                closeButton.onClick.RemoveListener(Close);
+                closeButton.onClick.RemoveListener(RequestClose);
 
             if (backdropButton)
-                backdropButton.onClick.RemoveListener(Close);
+                backdropButton.onClick.RemoveListener(RequestClose);
 
             Close();
         }

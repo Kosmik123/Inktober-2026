@@ -43,7 +43,7 @@ Specific to the Relic game. Shared knowledge is in `memory.md`.
 - The screen aspect turns the grid when a round starts: landscape gets the two longest sides as X and Z, portrait the longest as Y (`GridOrientation`).
 - Every round is a new random puzzle. Solving a level unlocks the next; the number of solved levels is in `PlayerPrefs` (`Relic.CompletedLevels`, reset with the context menu of `LevelProgression`).
 - Data: `Level` assets and `Level Set` in `Assets/_Project/Levels`. Scene: `Level Progression` and `Relic View` (shows the relic of the current level at the origin).
-- Level selection and the relic showcase (gallery) come later.
+- Level selection (`LevelSelectPanel`) opens at startup (`openOnStart = true`, cannot be closed until a level is clicked; `GameFlow.startRoundOnStart = false`) and shows a 3x3 grid of levels with relic previews (`RelicPreviewRenderer`). The first round starts when the player clicks a level; `LevelProgression` pre-generates the current level in the background while waiting. The relic showcase (gallery) comes later.
 - The size fields stay in the HUD as a hidden testing tool (`Size Fields` object switched off).
 - Generation speed is not a concern (user's decision).
 

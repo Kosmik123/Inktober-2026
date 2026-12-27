@@ -13,12 +13,16 @@ namespace Inktober2026.Game
         /// <summary>Raised after the state changed; the argument is the new state.</summary>
         public event Action<GameState> OnStateChanged;
 
+        [Tooltip("Start the first round automatically on Start. Disable when the player picks a level first.")]
+        [SerializeField]
+        private bool startRoundOnStart;
+
         public GameState State { get; private set; } = GameState.Ready;
 
         private void Start()
         {
-            // Listeners subscribe in OnEnable, so they all get the first Ready state.
-            Restart();
+            if (startRoundOnStart)
+                Restart();
         }
 
         /// <summary>Moves from Ready to Playing, on the player's first move.</summary>

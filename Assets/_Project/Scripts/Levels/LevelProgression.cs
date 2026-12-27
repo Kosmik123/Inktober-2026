@@ -74,6 +74,13 @@ namespace Inktober2026.Levels
             ApplyCurrentLevel();
         }
 
+        private void Start()
+        {
+            // When the game starts on level select, pre-generate the current level in the background.
+            if (board.Grid == null)
+                board.PrepareGrids(CurrentLevel.GetGridSize(worldCamera.aspect));
+        }
+
         /// <summary>Starts a new round of the current level, with a new puzzle.</summary>
         public void RestartLevel()
         {
