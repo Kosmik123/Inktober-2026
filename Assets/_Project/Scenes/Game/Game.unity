@@ -1281,6 +1281,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4401644788432864577, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 68
+      objectReference: {fileID: 0}
     - target: {fileID: 4758055244676737263, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_Name
       value: Round HUD
