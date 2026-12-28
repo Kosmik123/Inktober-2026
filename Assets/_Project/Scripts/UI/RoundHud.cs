@@ -91,12 +91,12 @@ namespace Inktober2026.UI
                 levelSelectButton.onClick.AddListener(levelSelectPanel.Open);
 
             if (wonLevelSelectButton && levelSelectPanel)
-                wonLevelSelectButton.onClick.AddListener(levelSelectPanel.Open);
+                wonLevelSelectButton.onClick.AddListener(WonLevelSelectButton_OnClick);
 
             victoryCamera.OnFinished += VictoryCamera_OnFinished;
-            ShowWonPanel(false);
+            wonPanel.SetActive(false);
             bool hasRound = board.Grid != null;
-            levelLabel.gameObject.SetActive(hasRound);
+            SetGameplayHudVisible(hasRound);
             if (hasRound)
                 ShowLevel();
             ShowSize(board.Size);
@@ -109,9 +109,17 @@ namespace Inktober2026.UI
 
         private void ShowWonPanel(bool isShown)
         {
-            levelLabel.gameObject.SetActive(!isShown);
             wonPanel.SetActive(isShown);
-		}
+            if (isShown)
+                SetGameplayHudVisible(false);
+        }
+
+        private void SetGameplayHudVisible(bool isVisible)
+        {
+            levelLabel.gameObject.SetActive(isVisible);
+            if (levelSelectButton)
+                levelSelectButton.gameObject.SetActive(isVisible);
+        }
 
         private void ShowSize(Vector3Int size)
         {
@@ -143,11 +151,11 @@ namespace Inktober2026.UI
         private void GameFlow_OnStateChanged(GameState state)
         {
             if (state != GameState.Won)
-                ShowWonPanel(false);
+                wonPanel.SetActive(false);
 
             if (state == GameState.Ready)
             {
-                levelLabel.gameObject.SetActive(true);
+                SetGameplayHudVisible(true);
                 ShowLevel();
                 ShowSize(board.Size);
             }
@@ -174,6 +182,13 @@ namespace Inktober2026.UI
             progression.RestartLevel();
         }
 
+        private void WonLevelSelectButton_OnClick()
+        {
+            wonPanel.SetActive(false);
+            SetGameplayHudVisible(false);
+            levelSelectPanel.Open(allowClose: false);
+        }
+
         private void OnDisable()
         {
             gameFlow.OnStateChanged -= GameFlow_OnStateChanged;
@@ -185,7 +200,7 @@ namespace Inktober2026.UI
                 levelSelectButton.onClick.RemoveListener(levelSelectPanel.Open);
 
             if (wonLevelSelectButton && levelSelectPanel)
-                wonLevelSelectButton.onClick.RemoveListener(levelSelectPanel.Open);
+                wonLevelSelectButton.onClick.RemoveListener(WonLevelSelectButton_OnClick);
 
             victoryCamera.OnFinished -= VictoryCamera_OnFinished;
         }
