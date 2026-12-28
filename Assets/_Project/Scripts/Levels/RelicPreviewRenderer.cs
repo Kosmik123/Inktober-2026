@@ -31,11 +31,14 @@ namespace Inktober2026.Levels
         private float spinSpeed = 75f;
 
         private readonly Dictionary<GameObject, RenderTexture> snapshots = new Dictionary<GameObject, RenderTexture>();
+        private readonly Dictionary<GameObject, Quaternion> savedRotations = new Dictionary<GameObject, Quaternion>();
 
+        private GameObject previewRig;
         private Transform previewPivot;
         private Camera previewCamera;
         private RenderTexture liveTexture;
         private GameObject liveInstance;
+        private GameObject livePrefab;
 
         public RenderTexture GetSnapshot(GameObject relicPrefab)
         {
@@ -46,8 +49,7 @@ namespace Inktober2026.Levels
                 return cached;
 
             EnsureRig();
-            var instance = CreatePreviewInstance(relicPrefab);
-            FrameCamera(instance);
+            var instance = CreateFramedPreviewInstance(relicPrefab, GetSavedRotation(relicPrefab));
 
             var texture = CreateRenderTexture(snapshotSize);
             previewCamera.targetTexture = texture;
@@ -70,17 +72,27 @@ namespace Inktober2026.Levels
             if (liveTexture == null)
                 liveTexture = CreateRenderTexture(liveSize);
 
-            liveInstance = CreatePreviewInstance(relicPrefab);
-            FrameCamera(liveInstance);
+            livePrefab = relicPrefab;
+            liveInstance = CreateFramedPreviewInstance(relicPrefab, GetSavedRotation(relicPrefab));
 
             previewCamera.targetTexture = liveTexture;
+            previewCamera.Render();
             previewCamera.enabled = true;
             return liveTexture;
         }
 
         public void StopLivePreview()
         {
-            if (previewCamera)
+            if (liveInstance && livePrefab && previewCamera && previewPivot)
+            {
+                savedRotations[livePrefab] = previewPivot.rotation;
+                var snapshot = GetOrCreateSnapshotTexture(livePrefab);
+                previewCamera.enabled = false;
+                previewCamera.targetTexture = snapshot;
+                previewCamera.Render();
+                previewCamera.targetTexture = null;
+            }
+            else if (previewCamera)
             {
                 previewCamera.enabled = false;
                 previewCamera.targetTexture = null;
@@ -92,6 +104,8 @@ namespace Inktober2026.Levels
                 Destroy(liveInstance);
                 liveInstance = null;
             }
+
+            livePrefab = null;
         }
 
         private void Update()
@@ -107,13 +121,16 @@ namespace Inktober2026.Levels
             if (previewPivot)
                 return;
 
+            // Keep the 3D preview rig unparented in world space so UI Canvas layout/scaling never shifts it.
+            previewRig = new GameObject("RelicPreviewRig");
+            previewRig.transform.position = previewOrigin;
+
             var pivotObject = new GameObject("RelicPreviewPivot");
-            pivotObject.transform.SetParent(transform, false);
-            pivotObject.transform.position = previewOrigin;
+            pivotObject.transform.SetParent(previewRig.transform, false);
             previewPivot = pivotObject.transform;
 
             var cameraObject = new GameObject("RelicPreviewCamera");
-            cameraObject.transform.SetParent(transform, false);
+            cameraObject.transform.SetParent(previewRig.transform, false);
             previewCamera = cameraObject.AddComponent<Camera>();
             previewCamera.enabled = false;
             previewCamera.fieldOfView = fieldOfView;
@@ -125,7 +142,24 @@ namespace Inktober2026.Levels
             previewCamera.allowMSAA = false;
         }
 
-        private GameObject CreatePreviewInstance(GameObject relicPrefab)
+        private Quaternion GetSavedRotation(GameObject relicPrefab)
+        {
+            return savedRotations.TryGetValue(relicPrefab, out var rotation)
+                ? rotation
+                : Quaternion.Euler(defaultAngles);
+        }
+
+        private RenderTexture GetOrCreateSnapshotTexture(GameObject relicPrefab)
+        {
+            if (snapshots.TryGetValue(relicPrefab, out var existing) && existing)
+                return existing;
+
+            var texture = CreateRenderTexture(snapshotSize);
+            snapshots[relicPrefab] = texture;
+            return texture;
+        }
+
+        private GameObject CreateFramedPreviewInstance(GameObject relicPrefab, Quaternion targetRotation)
         {
             previewPivot.rotation = Quaternion.Euler(defaultAngles);
             var instance = Instantiate(relicPrefab, previewPivot);
@@ -140,6 +174,8 @@ namespace Inktober2026.Levels
             for (int i = 0; i < rotators.Length; i++)
                 rotators[i].enabled = false;
 
+            FrameCamera(instance);
+            previewPivot.rotation = targetRotation;
             return instance;
         }
 
@@ -200,6 +236,12 @@ namespace Inktober2026.Levels
                 liveTexture.Release();
                 Destroy(liveTexture);
                 liveTexture = null;
+            }
+
+            if (previewRig)
+            {
+                Destroy(previewRig);
+                previewRig = null;
             }
         }
     }
