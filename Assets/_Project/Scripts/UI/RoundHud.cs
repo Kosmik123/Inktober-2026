@@ -109,8 +109,9 @@ namespace Inktober2026.UI
 
         private void ShowWonPanel(bool isShown)
         {
+            levelLabel.gameObject.SetActive(!isShown);
             wonPanel.SetActive(isShown);
-        }
+		}
 
         private void ShowSize(Vector3Int size)
         {

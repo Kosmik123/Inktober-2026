@@ -1273,6 +1273,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1872334925948804329, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4027521855155097601, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4758055244676737263, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_Name
       value: Round HUD
@@ -1393,6 +1401,22 @@ PrefabInstance:
       propertyPath: victoryCamera
       value: 
       objectReference: {fileID: 330585550}
+    - target: {fileID: 7990110233189098499, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 5750364314564560308, guid: 6ca3a5d564c827a4e8ec771b2bdbd602, type: 2}
+    - target: {fileID: 7990110233189098499, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8009226330200326562, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 5750364314564560308, guid: 6ca3a5d564c827a4e8ec771b2bdbd602, type: 2}
+    - target: {fileID: 8009226330200326562, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8659168764037816978, guid: bec300eb227093b4ba4ec03569c1435f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
